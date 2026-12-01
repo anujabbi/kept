@@ -111,7 +111,9 @@ public struct KeptApp: View {
         HomeScreen(
             deps: deps,
             onOpenRecap: { nav.navigateFrom(from: .home, to: .recap(date: $0)) },
-            onOpenReveal: { nav.navigateFrom(from: .home, to: .reveal(galleryId: $0)) },
+            // A plain push, as on Android: an unlock that arrives while another page covers Home
+            // still opens. Guarded only against opening the same one twice.
+            onOpenReveal: { if nav.todayPath.last != .reveal(galleryId: $0) { nav.navigate(.reveal(galleryId: $0)) } },
             onOpenPermissions: { nav.navigateFrom(from: .home, to: .permissions) },
             onOpenHabits: { nav.navigateFrom(from: .home, to: .promises) },
             onAddWeeklyGoal: { nav.navigateFrom(from: .home, to: .weeklyGoalAdd) },

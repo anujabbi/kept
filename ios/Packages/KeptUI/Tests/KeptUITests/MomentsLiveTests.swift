@@ -67,14 +67,19 @@ struct MomentsLiveTests {
         func close() { window.close() }
     }
 
+    /// Gives up after a number of looks, not after a time: with the whole suite running in parallel
+    /// the render tests hold the main actor for seconds, and a clock would run out while this test
+    /// was only waiting its turn.
     private func eventually(_ what: String, _ condition: () -> Bool) async throws {
-        let clock = ContinuousClock()
-        let deadline = clock.now + .seconds(30)
-        while !condition() {
-            try #require(clock.now < deadline, "never happened: \(what)")
+        for _ in 0..<3_000 {
+            if condition() { return }
             try await Task.sleep(for: .milliseconds(20))
         }
+        Issue.record("never happened: \(what)")
+        throw NeverHappened()
     }
+
+    private struct NeverHappened: Error {}
 
     /// The moment, and beside it a reader of its own whose clocks the probe keeps.
     private func moment(_ probe: Probe, reduceMotion: Bool, playIntro: Bool) -> some View {
