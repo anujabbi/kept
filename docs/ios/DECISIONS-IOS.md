@@ -69,6 +69,28 @@ Where the skeleton departs from the Architecture section of IOS-PLAN.md, and why
 - **Settings and Sprig's state live in the SQLite database, not `UserDefaults`.** The app and the
   monitor extension both write; one database gives real transactions between them.
 
+## Lock (2026-12-01)
+
+How the lock was built where the plan left room. None of this has run on a device yet; the
+steps to check it are in `LOCK-DEVICE-CHECKLIST.md`.
+
+- **Schedules never cross midnight.** A window that wraps is two schedules (`kept.daily` and
+  `kept.daily.2`; night likewise), and a part shorter than Apple's 15-minute minimum is widened with
+  one edge kept on the time that matters.
+- **The break's schedule is the last 15 minutes of the break**, so its end wakes the monitor to
+  put the shields back.
+- **Only the app registers schedules; the monitor only reacts.** A monitor that registered
+  schedules could wake itself in a loop.
+- **The monitor closes any finished days on every wake-up**, not only just after midnight, so a
+  missed midnight is caught at the next window edge.
+- **A protection gap is recorded the moment Screen Time access is first seen to be off**, once a
+  day. With access off the monitor may never run again, so waiting for the gap to close could file
+  it under the wrong day.
+- **The shield reads three small files** the app and monitor write into the App Group (its words,
+  and Sprig as a picture); it never opens the database.
+- **At night the shield shows Sprig asleep**, as Android's night lock screen does.
+- **A picked category is stored as its apps.** Apps installed into that category later still lock.
+
 ## Open: needs the owner
 
 Things the port could not settle alone. Each has a default in place so the app works meanwhile.
@@ -80,3 +102,6 @@ Things the port could not settle alone. Each has a default in place so the app w
 | A3 | **The signed-in session survives deleting and reinstalling the app** (it is in the Keychain). On Android a reinstall signs you out. | Left as iOS behaves. |
 | U1 | **Should the iPhone's text size setting (Dynamic Type) scale KEPT's text?** Android follows the system font scale; the iPhone build has the same scaling built in but nothing drives it yet. | Standard size only. |
 | C1 | **New wording for iPhone-only surfaces.** The Android copy is final, but some lines describe things an iPhone does differently (permissions, exceptions, the shield, the open face, the night sentence's "Phone, messages and maps still work"). | Written in one file for you to read and correct: `ios/Packages/KeptCore/Sources/KeptCore/IPhoneCopy.swift`, plus the permission names in `RequiredPermissions.swift`. |
+| L1 | **If the phone is off when a break ends, apps stay open until the next schedule edge or until KEPT is opened.** A few extra "safety" schedules would close that hole (6 of Apple's 20 are used); the signed-off design names only four kinds. | Not added. |
+| L2 | **"Open KEPT" on the shield works through a notification**, so with notifications denied the button does nothing but keep the shield up. Should onboarding treat notifications as required after all? | Notifications stay "Recommended". |
+| L3 | **With Safari picked as an exception, websites are still shielded** unless picked too. | As the plan has it. |

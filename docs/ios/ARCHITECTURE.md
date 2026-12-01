@@ -12,7 +12,7 @@ Read with `PORTING.md` (naming rules) and `DECISIONS-IOS.md` (why things differ 
 | `KeptAnalytics` | nothing | `Analytics` protocol, the opt-out gate, event and screen names; `KeptAnalyticsPostHog` is the SDK-backed client (app only). |
 | `KeptAccount` | KeptCore | `AccountRepository` protocol, states, `NoAccount`; `KeptAccountSupabase` is the real one (app only). |
 | `KeptFeatures` | KeptCore, KeptData, KeptUI, KeptAnalytics, KeptAccount | Every screen and view model, and the navigation shell. |
-| `KeptLock` | KeptCore, KeptData | Screen Time: the decision, the enforcer, authorization, exceptions. iOS only where it touches Apple's frameworks. |
+| `KeptLock` | KeptCore, KeptData | Screen Time, in three products: `KeptLockCore` (the decision, schedules, the enforcer, the App Group files the shield reads; builds and tests on a Mac; app and all extensions), `KeptLock` (Apple's frameworks: authorization, the settings store, the exceptions blob; app and monitor), `KeptLockUI` (the exceptions picker and rows, the shield icon writer; app only). |
 | `KeptNotify` | KeptCore, KeptData | Local notifications: reminders, recap, must-do, day complete, routes. |
 
 The app target (`ios/App`) is the composition root: it builds the real services, adapts them to
