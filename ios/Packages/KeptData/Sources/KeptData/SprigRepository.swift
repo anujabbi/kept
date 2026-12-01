@@ -24,7 +24,7 @@ public struct SprigRepository: Sendable {
     private let time: TimeSource
 
     public init(prefs: KeptPreferences, galleryDao: GalleryDao, dayDao: DayRecordDao, time: TimeSource) {
-        database = prefs.database
+        database = .shared(prefs.database, galleryDao.database, dayDao.database)
         self.time = time
     }
 

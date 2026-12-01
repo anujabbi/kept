@@ -34,6 +34,12 @@ public struct Settings: Equatable, Sendable {
     public var nightLockEnabled: Bool
     public var nightFromMinute: Int
     public var nightUntilMinute: Int
+    /// The exceptions to the default-deny lock, as iPhone holds them: one encoded
+    /// `FamilyActivitySelection`, opaque here (the lock package encodes and decodes it), or nil
+    /// for none. Android keeps a row per app in `allowed_apps` instead.
+    public var exceptionsSelection: Data?
+    /// How many apps, categories and sites the selection names: what Settings shows.
+    public var exceptionsCount: Int
 
     public init(
         onboardingDone: Bool = false,
@@ -51,7 +57,9 @@ public struct Settings: Equatable, Sendable {
         firstLandingPending: Bool = false,
         nightLockEnabled: Bool = false,
         nightFromMinute: Int = NightWindow.defaultFrom,
-        nightUntilMinute: Int = NightWindow.defaultUntil
+        nightUntilMinute: Int = NightWindow.defaultUntil,
+        exceptionsSelection: Data? = nil,
+        exceptionsCount: Int = 0
     ) {
         self.onboardingDone = onboardingDone
         self.onboardingStep = onboardingStep
@@ -69,19 +77,8 @@ public struct Settings: Equatable, Sendable {
         self.nightLockEnabled = nightLockEnabled
         self.nightFromMinute = nightFromMinute
         self.nightUntilMinute = nightUntilMinute
-    }
-}
-
-/// The user's exceptions to the default-deny lock, as iPhone holds them: one encoded
-/// `FamilyActivitySelection` (opaque here; the lock package encodes and decodes it) and how many
-/// apps, categories and sites it names. Android keeps a row per app in `allowed_apps` instead.
-public struct LockExceptions: Equatable, Sendable {
-    public var selection: Data?
-    public var count: Int
-
-    public init(selection: Data? = nil, count: Int = 0) {
-        self.selection = selection
-        self.count = count
+        self.exceptionsSelection = exceptionsSelection
+        self.exceptionsCount = exceptionsCount
     }
 }
 
@@ -129,6 +126,7 @@ public struct KeptPreferences: Sendable {
         static let settings = [
             onboardingDone, onboardingStep, lockFrom, due, breakMin, firstUse, reminders, seeded, pendingRecap,
             pendingCelebration, shownCelebration, analytics, firstLandingPending, nightEnabled, nightFrom, nightUntil,
+            exceptionsSelection, exceptionsCount,
         ]
         static let sprig = [level, streak, bestStreak, shield, shieldWeek, lastRollover, wilted, levelGranted]
     }
@@ -194,25 +192,6 @@ public struct KeptPreferences: Sendable {
         }
     }
 
-    // MARK: - Exceptions (iPhone)
-
-    /// The exceptions to the lock, now and whenever they change.
-    public func exceptions() -> AsyncStream<LockExceptions> {
-        database.observe { try Self.currentExceptions($0) }
-    }
-
-    public func currentExceptions() async throws -> LockExceptions {
-        try await database.read { try Self.currentExceptions($0) }
-    }
-
-    /// Replaces the exceptions: the encoded selection (nil for none) and how many things it names.
-    public func setExceptions(selection: Data?, count: Int) async throws {
-        try await database.write { db in
-            try Self.set(db, K.exceptionsSelection, selection)
-            try Self.set(db, K.exceptionsCount, count)
-        }
-    }
-
     // MARK: - Inside a transaction
 
     static func currentSettings(_ db: Database) throws -> Settings {
@@ -233,7 +212,9 @@ public struct KeptPreferences: Sendable {
             firstLandingPending: bool(p, K.firstLandingPending) ?? false,
             nightLockEnabled: bool(p, K.nightEnabled) ?? false,
             nightFromMinute: int(p, K.nightFrom) ?? NightWindow.defaultFrom,
-            nightUntilMinute: int(p, K.nightUntil) ?? NightWindow.defaultUntil
+            nightUntilMinute: int(p, K.nightUntil) ?? NightWindow.defaultUntil,
+            exceptionsSelection: p[K.exceptionsSelection].flatMap(Data.fromDatabaseValue),
+            exceptionsCount: int(p, K.exceptionsCount) ?? 0
         )
     }
 
@@ -251,29 +232,42 @@ public struct KeptPreferences: Sendable {
         )
     }
 
+    /// Only the values `block` changed are written, so an update of one setting does not write
+    /// the exceptions selection back as well.
     static func updateSettings(_ db: Database, _ block: (Settings) -> Settings) throws {
-        let n = block(try currentSettings(db))
-        try set(db, K.onboardingDone, n.onboardingDone)
-        try set(db, K.onboardingStep, n.onboardingStep)
-        try set(db, K.lockFrom, n.lockFromMinute)
-        try set(db, K.due, n.dueMinute)
-        try set(db, K.breakMin, n.breakDurationMin)
+        let old = try currentSettings(db)
+        let n = block(old)
+        func put<V: Equatable & DatabaseValueConvertible>(_ key: String, _ value: KeyPath<Settings, V>) throws {
+            if n[keyPath: value] != old[keyPath: value] { try set(db, key, n[keyPath: value]) }
+        }
+        func put<V: Equatable & DatabaseValueConvertible>(_ key: String, _ value: KeyPath<Settings, V?>) throws {
+            if n[keyPath: value] != old[keyPath: value] { try set(db, key, n[keyPath: value]) }
+        }
+        try put(K.onboardingDone, \.onboardingDone)
+        try put(K.onboardingStep, \.onboardingStep)
+        try put(K.lockFrom, \.lockFromMinute)
+        try put(K.due, \.dueMinute)
+        try put(K.breakMin, \.breakDurationMin)
         // As on Android, a first-use date is set and never cleared.
-        if let firstUse = n.firstUseDate { try set(db, K.firstUse, firstUse.description) }
-        try set(db, K.reminders, n.remindersEnabled)
-        try set(db, K.seeded, n.seeded)
-        try set(db, K.pendingRecap, n.pendingRecapDate)
-        try set(db, K.pendingCelebration, n.celebrationPendingDate)
-        try set(db, K.shownCelebration, n.celebrationShownDate)
-        try set(db, K.analytics, n.analyticsEnabled)
-        try set(db, K.firstLandingPending, n.firstLandingPending)
-        try set(db, K.nightEnabled, n.nightLockEnabled)
-        try set(db, K.nightFrom, n.nightFromMinute)
-        try set(db, K.nightUntil, n.nightUntilMinute)
+        if let firstUse = n.firstUseDate, firstUse != old.firstUseDate { try set(db, K.firstUse, firstUse.description) }
+        try put(K.reminders, \.remindersEnabled)
+        try put(K.seeded, \.seeded)
+        try put(K.pendingRecap, \.pendingRecapDate)
+        try put(K.pendingCelebration, \.celebrationPendingDate)
+        try put(K.shownCelebration, \.celebrationShownDate)
+        try put(K.analytics, \.analyticsEnabled)
+        try put(K.firstLandingPending, \.firstLandingPending)
+        try put(K.nightEnabled, \.nightLockEnabled)
+        try put(K.nightFrom, \.nightFromMinute)
+        try put(K.nightUntil, \.nightUntilMinute)
+        try put(K.exceptionsSelection, \.exceptionsSelection)
+        try put(K.exceptionsCount, \.exceptionsCount)
     }
 
     static func updateSprig(_ db: Database, _ block: (SprigState) -> SprigState) throws {
-        let n = block(try currentSprig(db))
+        let old = try currentSprig(db)
+        let n = block(old)
+        if n == old { return }
         try set(db, K.level, n.level)
         try set(db, K.streak, n.streakDays)
         try set(db, K.bestStreak, n.bestStreak)
@@ -282,14 +276,6 @@ public struct KeptPreferences: Sendable {
         try set(db, K.lastRollover, n.lastRolloverDate?.description)
         try set(db, K.wilted, n.wilted)
         try set(db, K.levelGranted, n.levelGrantedDate)
-    }
-
-    static func currentExceptions(_ db: Database) throws -> LockExceptions {
-        let p = try values(db, [K.exceptionsSelection, K.exceptionsCount])
-        return LockExceptions(
-            selection: p[K.exceptionsSelection].flatMap(Data.fromDatabaseValue),
-            count: int(p, K.exceptionsCount) ?? 0
-        )
     }
 
     private static func mustDoMarks(_ db: Database) throws -> [Int: String] {

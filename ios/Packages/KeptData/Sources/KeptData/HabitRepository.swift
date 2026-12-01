@@ -97,7 +97,7 @@ public struct HabitRepository: Sendable {
     /// The data access objects and `prefs` all belong to one `KeptDatabase`; every operation here
     /// is a single read or a single transaction on it.
     public init(habitDao: HabitDao, entryDao: HabitEntryDao, dayDao: DayRecordDao, prefs: KeptPreferences, time: TimeSource) {
-        database = habitDao.database
+        database = .shared(habitDao.database, entryDao.database, dayDao.database, prefs.database)
         self.time = time
     }
 

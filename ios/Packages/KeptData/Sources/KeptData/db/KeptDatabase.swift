@@ -2,7 +2,7 @@
 
 import Foundation
 internal import GRDB
-import notify
+internal import notify
 internal import SQLite3
 
 /// The one SQLite store of KEPT: the tables Android keeps in Room and, in the `preferences` table,
@@ -51,17 +51,23 @@ public final class KeptDatabase: Sendable {
     /// Opens the store in the App Group container, creating it on first use.
     public static func openShared(role: Role) throws -> KeptDatabase {
         guard let url = sharedURL else { throw OpenError.noSharedContainer }
-        return try open(at: url, role: role)
+        return try open(at: url, role: role, changeName: "\(AppGroup.id).db-changed")
     }
 
     /// Opens the store at `url` in WAL mode, creating it on first use. Several processes may do
     /// this at once, so the opening itself is coordinated.
     public static func open(at url: URL, role: Role = .app) throws -> KeptDatabase {
+        try open(at: url, role: role, changeName: changeNotificationName(for: url))
+    }
+
+    /// `changeName` is the Darwin notification an extension posts after it commits a change, and
+    /// the app listens for.
+    private static func open(at url: URL, role: Role, changeName: String) throws -> KeptDatabase {
         let coordinator = NSFileCoordinator(filePresenter: nil)
         var coordinatorError: NSError?
         var opened: Result<KeptDatabase, Error>?
         coordinator.coordinate(writingItemAt: url, options: .forMerging, error: &coordinatorError) { url in
-            opened = Result { try openFile(at: url, role: role) }
+            opened = Result { try openFile(at: url, role: role, changeName: changeName) }
         }
         if let coordinatorError { throw coordinatorError }
         guard let opened else { throw CocoaError(.fileReadUnknown) }
@@ -75,7 +81,7 @@ public final class KeptDatabase: Sendable {
         return KeptDatabase(writer: queue)
     }
 
-    private static func openFile(at url: URL, role: Role) throws -> KeptDatabase {
+    private static func openFile(at url: URL, role: Role, changeName: String) throws -> KeptDatabase {
         var configuration = Configuration()
         configuration.label = "kept"
         // Another process may be in the middle of a write; wait for it instead of failing.
@@ -103,12 +109,11 @@ public final class KeptDatabase: Sendable {
         try migrator.migrate(writer)
         if try writer.read(migrator.hasBeenSuperseded) { throw OpenError.newerSchema }
 
-        let name = changeNotificationName(for: url)
         switch role {
         case .app:
-            return KeptDatabase(writer: writer, listener: ChangeListener(name: name, writer: writer))
+            return KeptDatabase(writer: writer, listener: ChangeListener(name: changeName, writer: writer))
         case .appExtension:
-            writer.add(transactionObserver: ChangeAnnouncer(name: name), extent: .databaseLifetime)
+            writer.add(transactionObserver: ChangeAnnouncer(name: changeName), extent: .databaseLifetime)
             return KeptDatabase(writer: writer)
         }
     }
@@ -194,7 +199,8 @@ public final class KeptDatabase: Sendable {
         }
     }
 
-    /// The Darwin notification an extension posts after it commits a change to the file at `url`.
+    /// The change notification for a file outside the App Group container: one name per file, so
+    /// two stores (two tests) do not wake each other.
     private static func changeNotificationName(for url: URL) -> String {
         // FNV-1a of the path: stable across processes, unlike `hashValue`.
         var hash: UInt64 = 0xcbf2_9ce4_8422_2325
@@ -205,6 +211,14 @@ public final class KeptDatabase: Sendable {
     }
 
     // MARK: - Access for the rest of the package
+
+    /// The one store behind a repository's parts. A repository takes its data access objects one
+    /// by one, as on Android, and works on the store they share; parts of different stores are a
+    /// mistake in how the graph was built.
+    static func shared(_ databases: KeptDatabase...) -> KeptDatabase {
+        precondition(databases.dropFirst().allSatisfy { $0 === databases[0] }, "the parts of a repository belong to different stores")
+        return databases[0]
+    }
 
     func read<T: Sendable>(_ value: @Sendable (Database) throws -> T) async throws -> T {
         try await writer.read(value)
@@ -230,10 +244,11 @@ public final class KeptDatabase: Sendable {
                             continuation.yield(value)
                         }
                     } catch {
-                        // A read can fail while the file is busy or being suspended. The stream
-                        // has no way to say so, and nothing upstream would restart it: try again.
-                        try? await Task.sleep(for: .milliseconds(500))
+                        // A read can fail while the file is busy or the store is being suspended.
+                        // The stream has no way to say so, and nothing upstream would start it
+                        // again, so it starts itself again below.
                     }
+                    try? await Task.sleep(for: .milliseconds(500))
                 }
                 continuation.finish()
             }

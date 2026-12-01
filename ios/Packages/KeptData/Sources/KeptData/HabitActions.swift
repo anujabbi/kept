@@ -56,7 +56,7 @@ public actor HabitActions {
         self.analytics = analytics
         self.dayCompletion = dayCompletion
         self.weeklyGoals = weeklyGoals
-        database = prefs.database
+        database = .shared(prefs.database, habits.database, sprig.database, weeklyGoals.database)
     }
 
     /// What a finished day reports once its transaction has landed.

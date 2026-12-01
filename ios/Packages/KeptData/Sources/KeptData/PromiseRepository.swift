@@ -12,7 +12,7 @@ public struct PromiseRepository: Sendable {
     private let time: TimeSource
 
     public init(dao: PromiseDao, habits: HabitRepository, time: TimeSource) {
-        database = dao.database
+        database = .shared(dao.database, habits.database)
         self.habits = habits
         self.time = time
     }

@@ -46,7 +46,10 @@ public actor RolloverRunner {
         self.time = time
         self.recap = recap
         self.analytics = analytics
-        database = prefs.database
+        database = .shared(
+            prefs.database, habitDao.database, entryDao.database, dayDao.database, breakDao.database, gapDao.database,
+            sprig.database, habits.database, weeklyGoalDao.database, weeklyEntryDao.database
+        )
     }
 
     /// Returns the outputs produced, newest last. Empty when nothing was pending.

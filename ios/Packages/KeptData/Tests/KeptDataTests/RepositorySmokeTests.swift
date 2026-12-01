@@ -195,13 +195,16 @@ struct RepositorySmokeTests {
         #expect(state.today.allDone && !state.habitsIncomplete)
         #expect(!state.isLockActiveNow(now: store.clock.now, localTime: g.time.localTime()))
 
-        // Exceptions are one opaque selection and its size.
-        #expect(try await g.prefs.currentExceptions() == LockExceptions())
+        // Exceptions are one opaque selection and its size, kept with the settings.
+        #expect(try await g.prefs.currentSettings().exceptionsSelection == nil)
         try await g.lock.setExceptions(selection: Data([1, 2, 3]), count: 2)
         let exceptions = try #require(await Collector(g.lock.observeExceptions()).wait { $0.count == 2 })
         #expect(exceptions == LockExceptions(selection: Data([1, 2, 3]), count: 2))
+        state = try await g.lock.currentState()
+        #expect(state.settings.exceptionsSelection == Data([1, 2, 3]) && state.settings.exceptionsCount == 2)
         try await g.lock.setExceptions(selection: nil, count: 0)
-        #expect(try await g.prefs.currentExceptions() == LockExceptions())
+        #expect(try await g.prefs.currentSettings().exceptionsSelection == nil)
+        #expect(try await g.prefs.currentSettings().exceptionsCount == 0)
     }
 
     @Test func aPromiseSwitchesBetweenEveryDayAndSomeDaysAWeekAndBack() async throws {

@@ -11,7 +11,7 @@ public struct DebugSeeder: Sendable {
     private let time: TimeSource
 
     public init(habitDao: HabitDao, entryDao: HabitEntryDao, dayDao: DayRecordDao, sprig: SprigRepository, prefs: KeptPreferences, time: TimeSource) {
-        database = prefs.database
+        database = .shared(prefs.database, habitDao.database, entryDao.database, dayDao.database, sprig.database)
         self.sprig = sprig
         self.time = time
     }

@@ -62,7 +62,7 @@ public struct WeeklyGoalRepository: Sendable {
     private let time: TimeSource
 
     public init(goalDao: WeeklyGoalDao, entryDao: WeeklyGoalEntryDao, time: TimeSource) {
-        database = goalDao.database
+        database = .shared(goalDao.database, entryDao.database)
         self.time = time
     }
 

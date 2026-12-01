@@ -4,6 +4,19 @@ import Foundation
 internal import GRDB
 import KeptCore
 
+/// The exceptions to the lock as iPhone holds them: `Settings.exceptionsSelection` and
+/// `Settings.exceptionsCount` by themselves, for a screen that shows or edits only those. On
+/// Android this is the list of `allowed_apps` rows.
+public struct LockExceptions: Equatable, Sendable {
+    public var selection: Data?
+    public var count: Int
+
+    public init(selection: Data? = nil, count: Int = 0) {
+        self.selection = selection
+        self.count = count
+    }
+}
+
 /// Everything the enforcement layer and the UI need to know about the lock right now.
 public struct LockState: Equatable, Sendable {
     public var settings: Settings
@@ -11,7 +24,7 @@ public struct LockState: Equatable, Sendable {
     public var breakActiveUntil: Instant?
     public var breaksUsedThisWeek: Int
     /// Android's per-app exceptions, by package name. Always empty on iPhone, where the exceptions
-    /// are one opaque selection (`LockRepository.observeExceptions()`); kept so `snapshot` and the
+    /// are one opaque selection (`settings.exceptionsSelection`); kept so `snapshot` and the
     /// `LockPolicy` helpers read as they do on Android.
     public var userExceptions: Set<String>
     public var unprotectedToday: Bool
@@ -89,7 +102,6 @@ public struct LockState: Equatable, Sendable {
 
 public struct LockRepository: Sendable {
     private let database: KeptDatabase
-    private let prefs: KeptPreferences
     private let habits: HabitRepository
     private let sprig: SprigRepository
     private let time: TimeSource
@@ -106,8 +118,7 @@ public struct LockRepository: Sendable {
         time: TimeSource,
         weeklyGoals: WeeklyGoalRepository
     ) {
-        database = breakDao.database
-        self.prefs = prefs
+        database = .shared(breakDao.database, gapDao.database, dayDao.database, prefs.database, habits.database, sprig.database, weeklyGoals.database)
         self.habits = habits
         self.sprig = sprig
         self.time = time
@@ -116,13 +127,24 @@ public struct LockRepository: Sendable {
 
     /// The exceptions to the lock: one encoded selection and its size, where Android lists apps.
     public func observeExceptions() -> AsyncStream<LockExceptions> {
-        prefs.exceptions()
+        database.observe { db in
+            let settings = try KeptPreferences.currentSettings(db)
+            return LockExceptions(selection: settings.exceptionsSelection, count: settings.exceptionsCount)
+        }
     }
 
-    /// Replaces the exceptions with what the picker returned. Stands in for Android's
-    /// `addException` and `removeException`, which work one app at a time.
+    /// Replaces the exceptions with what the picker returned: the encoded selection (nil for
+    /// none) and how many things it names. Stands in for Android's `addException` and
+    /// `removeException`, which work one app at a time.
     public func setExceptions(selection: Data?, count: Int) async throws {
-        try await prefs.setExceptions(selection: selection, count: count)
+        try await database.write { db in
+            try KeptPreferences.updateSettings(db) { stored in
+                var changed = stored
+                changed.exceptionsSelection = selection
+                changed.exceptionsCount = count
+                return changed
+            }
+        }
     }
 
     public func observeBreaksThisWeek() -> AsyncStream<[LockBreakEntity]> {
