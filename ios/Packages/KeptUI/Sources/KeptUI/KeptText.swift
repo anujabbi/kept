@@ -164,11 +164,14 @@ struct TextParagraph: Equatable, Sendable {
         for span in spans {
             let font = (span.fontWeight.map { style.copy(fontWeight: $0) } ?? style).ctFont(fontScale: fontScale)
             let paint = span.color.map { $0.resolve(in: EnvironmentValues()).cgColor } ?? color
-            out.append(NSAttributedString(string: span.text, attributes: [
+            var attributes: [NSAttributedString.Key: Any] = [
                 NSAttributedString.Key(kCTFontAttributeName as String): font,
-                NSAttributedString.Key(kCTKernAttributeName as String): tracking,
                 NSAttributedString.Key(kCTForegroundColorAttributeName as String): paint,
-            ]))
+            ]
+            // Any kern value, even 0, switches the font's own pair kerning off in Core Text. Android
+            // keeps pair kerning when a style has no letter spacing, so only set it when there is some.
+            if tracking != 0 { attributes[NSAttributedString.Key(kCTKernAttributeName as String)] = tracking }
+            out.append(NSAttributedString(string: span.text, attributes: attributes))
         }
         return out
     }
@@ -327,5 +330,17 @@ private struct TextDrawing: View, Animatable {
         Canvas { context, size in
             context.withCGContext { paragraph.draw(in: $0, width: Double(size.width).rounded(), color: color.cgColor) }
         }
+    }
+}
+
+extension KeptTextStyle {
+    /// The size `KeptText` takes for `text` in a box `width` points wide (nil: one line, as wide as
+    /// the text wants). For a screen that has to size something else around a text before it is laid
+    /// out, where Android measures the text in a second layout pass.
+    public func measure(text: String, width: Double?, fontScale: Double = 1, maxLines: Int? = nil) -> CGSize {
+        TextParagraph(
+            spans: AnnotatedString(text).spans, style: self, fontScale: fontScale, textAlign: .start, textDecoration: nil,
+            softWrap: true, maxLines: maxLines, overflow: .clip
+        ).frame(width: width).size
     }
 }

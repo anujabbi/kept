@@ -139,7 +139,10 @@ public struct KeptTextStyle: Equatable, Sendable {
 
     /// The width of `text` on one line in this style, tracking included.
     public func width(text: String, fontScale: Double = 1) -> Double {
-        let attributes: [CFString: Any] = [kCTFontAttributeName: ctFont(fontScale: fontScale), kCTKernAttributeName: tracking(fontScale: fontScale)]
+        var attributes: [CFString: Any] = [kCTFontAttributeName: ctFont(fontScale: fontScale)]
+        // A kern of 0 would switch pair kerning off; see `TextParagraph.attributed`.
+        let kern = tracking(fontScale: fontScale)
+        if kern != 0 { attributes[kCTKernAttributeName] = kern }
         guard let attributed = CFAttributedStringCreate(nil, text as CFString, attributes as CFDictionary) else { return 0 }
         return CTLineGetTypographicBounds(CTLineCreateWithAttributedString(attributed), nil, nil, nil)
     }

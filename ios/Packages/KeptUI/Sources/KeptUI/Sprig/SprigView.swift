@@ -37,7 +37,7 @@ public struct SprigView: View {
     @State private var appeared = false
     @State private var inView = true
     @GestureState private var touching = false
-    @Environment(\.accessibilityReduceMotion) private var reduce
+    @Environment(\.localReduceMotion) private var reduce
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.displayScale) private var displayScale
 
