@@ -140,7 +140,10 @@ struct PromiseSettingsTests {
 
     private func showExercise() async throws -> (id: Int, page: PromiseDriver, edit: WeeklyGoalEdit) {
         let id = try #require(try await world.activeGoals().first).id
+        // The view model follows the lock: let it see the goal holding it, then no longer holding it.
+        await world.await("the lock hold") { settings.lockHold.weeklyGoalHolds(id) }
         _ = try await world.deps.weeklyGoals.logToday(id)
+        await world.await("the session") { !settings.lockHold.weeklyGoalHolds(id) }
         let (page, edit) = try #require(await showGoal(id))
         return (id, page, edit)
     }

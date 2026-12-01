@@ -136,6 +136,7 @@ struct WeeklyGoalLockConfirmTests {
 
     @Test func loweringOrDeletingAGoalThatDoesNotHoldTheLockAsksOnlyTheUsualDeleteQuestion() async throws {
         // Its session is logged: today is no longer its must-do day.
+        await world.await("the lock hold") { settings.lockHold.weeklyGoalHolds(goalId) }
         _ = try await world.deps.weeklyGoals.logToday(goalId)
         #expect(try await !locked())
         let (page, edit) = try await showEdit(expectHeld: false)
