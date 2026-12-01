@@ -12,15 +12,21 @@ import Testing
 
 /// Waits until `condition` holds. Nothing here depends on how long a step takes, only on what
 /// happens in the end: the view models and the store answer on their own tasks.
+///
+/// It gives up after a number of looks, not after a time. The render tests hold the main actor for
+/// seconds at a stretch, and with the whole suite running in parallel a clock would run out while
+/// this test was only waiting its turn.
 @MainActor
 func eventually(_ what: String, sourceLocation: SourceLocation = #_sourceLocation, _ condition: () async throws -> Bool) async throws {
-    let clock = ContinuousClock()
-    let deadline = clock.now + .seconds(60)
-    while try await !condition() {
-        try #require(clock.now < deadline, "never happened: \(what)", sourceLocation: sourceLocation)
+    for _ in 0..<6_000 {
+        if try await condition() { return }
         try await Task.sleep(for: .milliseconds(5))
     }
+    Issue.record("never happened: \(what)", sourceLocation: sourceLocation)
+    throw EventuallyTimedOut()
 }
+
+struct EventuallyTimedOut: Error {}
 
 /// An in-memory store with do-nothing services, on a clock the test moves (UTC).
 @MainActor
