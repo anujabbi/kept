@@ -97,6 +97,47 @@ labels such as "7:00 am" are built by hand exactly as the Kotlin does, never wit
 - Animations use the Android durations and easing curves exactly
   (`cubic-bezier(a, b, c, d)` → `Animation.timingCurve(a, b, c, d, duration:)`).
 
+## UI: what the foundation gives you, and its rules
+
+The shared layer in `KeptUI` is finished. Read the source of anything you call; these are the rules
+that are easy to get wrong.
+
+- **All displayed text is `KeptText(_:style:color:…)`**, never SwiftUI `Text`. SwiftUI re-flows a
+  paragraph so the last line is not one word, which breaks lines differently from Android;
+  `KeptText` breaks greedily like Android and spaces lines exactly (including tight leading such as
+  52/49.92). Styles are `DaybreakType.*` and `KeptTypography.*` (`KeptTextStyle`; `.copy(...)` to
+  vary one). Mixed weights or colours in one paragraph: `AnnotatedString`. A text field or a
+  one-line system control uses `.keptTextStyle(_:)`. Headlines that must not break a word:
+  `fitLongestWord(text:style:width:fontScale:)`.
+- **Scrolling content goes in `KeptScroll { }`**, never a bare `ScrollView`: `ImageRenderer` draws
+  nothing inside a `ScrollView`, and `KeptScroll` lays out in place when a render test asks.
+- **Corners are circular.** `RoundedRectangle(cornerRadius:style: .circular)` and
+  `Capsule(style: .circular)` always; SwiftUI's default is the continuous curve, Android's is not.
+- **Reduce motion** is `@Environment(\.localReduceMotion)` (it honours `KeptTheme(reduceMotion:)`,
+  which the render tests set). Tweens: `keptTween(reduceMotion:durationMillis:easing:)`, nil means
+  snap. Easing: `CubicBezierEasing(a, b, c, d)`.
+- **Font scale** is `@Environment(\.keptFontScale)` (1 on a phone today; the `_font2.0` goldens use
+  2). Pass it wherever a function takes `fontScale`.
+- **Sky and hill:** `SkyScaffold(sky:skyHeight:ground:lightContent:skyContent:content:)`. It fills
+  its bounds and never reads the safe area; insets come from `@Environment(\.windowInsets)`
+  (`.statusBars`, `.navigationBars`), which the app shell fills. Status-bar colour:
+  `.statusBarIcons(light:)`.
+- **Icons:** `Icon(DaybreakIcons.Check, contentDescription:tint:)`, sized with `.frame`.
+- **Sprig:** `SprigView(form:pose:wilted:tear:silhouetteAlpha:animate:motion:saturation:)`, sized
+  with `.frame(width:height:)`. A live Sprig takes its own touches: a parent "tap anywhere" must be
+  `.simultaneousGesture(TapGesture())`, not `.onTapGesture`. Petals:
+  `Petals(shower:elapsed:)` inside something that redraws each frame.
+- **Components** keep their Kotlin names and parameters: `PrimaryButton`, `SecondaryButton`,
+  `QuietButton`, `DaybreakHabitRow`, `KeptSwitch`, `KeptChip`, `KeptTabBar`, `RowGroup`,
+  `ValueRow`, `SwitchRow`, `StepPage`, `PageHeaderRow`, `StepFooter`, `PromiseCard`,
+  `CadenceChip`, `DashedAddRow`, `TimeSlider`, the three banners, `GoogleSignInButton`,
+  `View.dashedBorder`, `View.photoTick`. Where Kotlin passes a `Modifier` that carried behaviour,
+  the Swift has an explicit parameter (for example `PromiseCardAction`).
+- **Render tests:** `Shot.page("name", fontScale:) { view }` renders at Android's 412 × 915 and
+  2.625 px per point, so the PNG lines up with the golden of the same name in
+  `app/src/test/screenshots/`; `Goldens.golden(_:)` / `Goldens.shot(_:)` load the Android images and
+  `GoldenPixels.difference(from:)` compares. Set `KEPT_RENDER_DIR` to choose where PNGs go.
+
 ## Tests
 
 Swift Testing (`import Testing`). One Swift test file per Kotlin test file, named `FooTests.swift`,

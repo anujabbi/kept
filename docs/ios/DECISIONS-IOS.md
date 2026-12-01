@@ -49,6 +49,26 @@ Where the skeleton departs from the Architecture section of IOS-PLAN.md, and why
 - **Apple's Screen Time name types are not `Sendable`**, so `LockNames` exposes them as computed
   properties rather than stored constants. No `@preconcurrency` or unsafe opt-outs.
 
+## UI foundation (2026-12-01)
+
+- **Text is drawn by `KeptText`, not SwiftUI `Text`.** SwiftUI balances a paragraph's last line and
+  cannot be told not to, so headlines broke at different words from Android. `KeptText` breaks
+  lines greedily and spaces them exactly with Core Text, the same on iOS 17 through 27.
+- **Android's font scale is copied, not Dynamic Type.** Android's scale is not linear (at 2×, 16sp
+  becomes 28dp but 40sp only 47dp); `\.keptFontScale` applies the same tables, which is why the
+  large-font goldens match. Nothing feeds it from the system's text size setting yet, so the app
+  shows the standard size whatever that setting says. Whether Dynamic Type should drive it is a
+  question for the owner (see Open).
+- **Corners are circular everywhere**, as Android draws them, not Apple's continuous curve.
+- **A press shows a flat 10% overlay, not a ripple, and long-press to undo takes 0.5 s** (the iOS
+  default) where Android takes 0.4 s.
+- **Sprig's pet threshold keeps Android's pixel meaning** (about 6.7 pt on a 3× iPhone) so petting
+  feels as it does on the reference phone.
+- **Screens live in a Swift package (`KeptFeatures`), not in the app target**, so every screen can be
+  rendered and tested on a Mac without the Simulator. The app target is the composition root.
+- **Settings and Sprig's state live in the SQLite database, not `UserDefaults`.** The app and the
+  monitor extension both write; one database gives real transactions between them.
+
 ## Open: needs the owner
 
 Things the port could not settle alone. Each has a default in place so the app works meanwhile.
@@ -58,3 +78,4 @@ Things the port could not settle alone. Each has a default in place so the app w
 | A1 | **Account copy mentions only Google.** The copy is final, but iPhone adds Sign in with Apple: "Your KEPT account uses your Google name and email. Nothing else." and the delete-account body both say Google. | The Android lines are shown unchanged; the Apple button says "Sign in with Apple". |
 | A2 | **Deleting an account does not revoke the Sign in with Apple token.** App Store guideline 5.1.1(v) asks for it. It needs a server-side call to Apple with a client secret (a Supabase edge function), which does not exist. | Delete removes the Supabase user and the local session only. |
 | A3 | **The signed-in session survives deleting and reinstalling the app** (it is in the Keychain). On Android a reinstall signs you out. | Left as iOS behaves. |
+| U1 | **Should the iPhone's text size setting (Dynamic Type) scale KEPT's text?** Android follows the system font scale; the iPhone build has the same scaling built in but nothing drives it yet. | Standard size only. |
