@@ -90,6 +90,9 @@ public final class AppNavigator {
     public var sprigPath: [Route] = []
     public var settingsPath: [Route] = []
     public var lockedShown = false
+    /// Counts each request for the Locked screen. One arriving while it is already up starts it
+    /// over on its lock face, as Android does when its lock activity is raised again.
+    public private(set) var lockedRaised = 0
 
     public init() {}
 
@@ -152,6 +155,12 @@ public final class AppNavigator {
         openTab(.sprig)
     }
 
+    /// Raises the in-app Locked screen (the shield's "Open KEPT", or Home's banner).
+    public func openLocked() {
+        lockedRaised += 1
+        lockedShown = true
+    }
+
     /// A notification or link asked for a place. "recap" goes to a bare Home, which then opens the
     /// pending recap itself; "settings" to the Settings tab; "locked" raises the Locked screen;
     /// anything else goes Home.
@@ -163,7 +172,7 @@ public final class AppNavigator {
         case "settings":
             tab = .settings
         case "locked":
-            lockedShown = true
+            openLocked()
         default:
             tab = .today
         }
