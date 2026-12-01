@@ -15,7 +15,7 @@ struct EvolutionTests {
     }
 
     @Test func nextFormAfterCurrent() {
-        #expect(SprigForm.next(after: .sprig) == .bud)
-        #expect(SprigForm.next(after: .celestial) == nil)
+        #expect(SprigForm.next(.sprig) == .bud)
+        #expect(SprigForm.next(.celestial) == nil)
     }
 }

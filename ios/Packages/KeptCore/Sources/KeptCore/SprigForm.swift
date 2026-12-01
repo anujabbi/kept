@@ -47,7 +47,7 @@ public enum SprigForm: Int, CaseIterable, Sendable {
     }
 
     /// The form after `form`, or nil at the final form.
-    public static func next(after form: SprigForm) -> SprigForm? {
+    public static func next(_ form: SprigForm) -> SprigForm? {
         allCases.first { $0.streakThreshold > form.streakThreshold }
     }
 
