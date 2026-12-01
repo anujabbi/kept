@@ -89,13 +89,13 @@ struct PetalsRenderTests {
     /// petal falls on plain sky there, the same petal is here: place, turn, colour and fade.
     @Test func petalsMatchTheAndroidGoldenAtOneSecond() throws {
         let golden = try #require(Goldens.golden("celebrate_moving_font1.0"), "missing golden celebrate_moving_font1.0")
-        let theirs = try #require(Pixels(golden))
+        let theirs = try #require(GoldenPixels(golden))
         let mine = try #require(ImageRenderer.image(
             Petals(shower: Self.moments, elapsed: { 1_000 }).frame(width: 412, height: 915).background(Sky.gold), scale: Goldens.density
         ))
-        let ours = try #require(Pixels(mine))
+        let ours = try #require(GoldenPixels(mine))
         let sky = (r: 0xFF, g: 0xC2, b: 0x3D)
-        func isSky(_ pixels: Pixels, _ x: Int, _ y: Int) -> Bool {
+        func isSky(_ pixels: GoldenPixels, _ x: Int, _ y: Int) -> Bool {
             let i = (y * pixels.width + x) * 4
             return abs(Int(pixels.bytes[i]) - sky.r) <= 2 && abs(Int(pixels.bytes[i + 1]) - sky.g) <= 2 && abs(Int(pixels.bytes[i + 2]) - sky.b) <= 2
         }

@@ -154,8 +154,8 @@ struct SprigRenderTests {
                 scale: Goldens.density
             ))
             #expect(mine.width == 630 && mine.height == 630)
-            let theirs = try #require(Pixels(box))
-            let ours = try #require(Pixels(mine))
+            let theirs = try #require(GoldenPixels(box))
+            let ours = try #require(GoldenPixels(mine))
             let difference = try #require(ours.difference(from: theirs))
             rows.append(Comparison(name: name, android: box, ios: mine, map: difference.map.image, share: difference.share))
             // "z z" is set in each system's own bold face, so the sleeping frame gets more room.
@@ -198,7 +198,7 @@ struct SprigRenderTests {
         var rows: [Comparison] = []
         for (name, spec, dp) in cases {
             let golden = try #require(Goldens.golden(name), "missing golden \(name)")
-            let theirs = try #require(Pixels(golden))
+            let theirs = try #require(GoldenPixels(golden))
             // The body colour, drained as the spec drains it.
             let grey = (0.213 * 0x8B + 0.715 * 0x7C + 0.072 * 0xF6) * (1 - spec.saturation)
             let body = (r: Int((grey + spec.saturation * 0x8B).rounded()), g: Int((grey + spec.saturation * 0x7C).rounded()), b: Int((grey + spec.saturation * 0xF6).rounded()))
@@ -206,10 +206,10 @@ struct SprigRenderTests {
             let drop = spec.pose == .droop ? 4.0 : 0
 
             /// This Sprig at `pixels` across, where it sits best on the golden, and how well.
-            func fit(_ pixels: Int) throws -> (ours: Pixels, dx: Int, dy: Int, side: Double, score: Double) {
+            func fit(_ pixels: Int) throws -> (ours: GoldenPixels, dx: Int, dy: Int, side: Double, score: Double) {
                 let side = Double(pixels) / Goldens.density
                 let mine = try #require(ImageRenderer.image(Canvas { context, size in context.drawSprig(spec: spec, size: size) }.frame(width: side, height: side), scale: Goldens.density))
-                let ours = try #require(Pixels(mine, clear: true))
+                let ours = try #require(GoldenPixels(mine, clear: true))
                 let unit = Double(pixels) / 120
                 let x = Int((found.middle - 60 * unit).rounded())
                 let y = Int((Double(found.top) - (34 + drop) * unit).rounded())
@@ -317,7 +317,7 @@ struct SprigRenderTests {
         var rows: [Comparison] = []
         for (name, spec) in cases {
             let shot = try #require(Goldens.shot(name), "missing capture \(name)")
-            let theirs = try #require(Pixels(shot))
+            let theirs = try #require(GoldenPixels(shot))
             let found = try #require(theirs.sprigBody((r: 0x8B, g: 0x7C, b: 0xF6)), "no Sprig found in \(name)")
             let unit = Double(found.width + 1) / 88
             let side = unit * 120 / Goldens.density

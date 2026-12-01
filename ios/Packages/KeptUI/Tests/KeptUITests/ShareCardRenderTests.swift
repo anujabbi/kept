@@ -41,14 +41,14 @@ struct ShareCardRenderTests {
                 Image(decorative: card, scale: 1).resizable().interpolation(.medium).frame(width: 360, height: 450), scale: Goldens.density
             ))
             let top = CGRect(x: 0, y: 0, width: 945, height: 790)
-            let theirs = try #require(golden.cropping(to: top).flatMap { Pixels($0) })
-            let ours = try #require(mine.cropping(to: top).flatMap { Pixels($0) })
+            let theirs = try #require(golden.cropping(to: top).flatMap { GoldenPixels($0) })
+            let ours = try #require(mine.cropping(to: top).flatMap { GoldenPixels($0) })
             let difference = try #require(ours.difference(from: theirs))
             #expect(difference.share < 0.004, "\(name): \(difference.share * 100)% of the pixels above the words differ from the Android golden")
             // The whole card, words included, for the eye. 450dp is 1181.25 pixels: one row apart.
             let all = CGRect(x: 0, y: 0, width: 945, height: 1181)
-            let allTheirs = try #require(golden.cropping(to: all).flatMap { Pixels($0) })
-            let whole = try #require(mine.cropping(to: all).flatMap { Pixels($0) }?.difference(from: allTheirs))
+            let allTheirs = try #require(golden.cropping(to: all).flatMap { GoldenPixels($0) })
+            let whole = try #require(mine.cropping(to: all).flatMap { GoldenPixels($0) }?.difference(from: allTheirs))
             rows.append(Comparison(name: "share_card_\(name)", android: golden, ios: mine, map: whole.map.image, share: whole.share))
         }
         let sheet = VStack(alignment: .leading, spacing: 10) {

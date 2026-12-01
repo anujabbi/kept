@@ -34,7 +34,7 @@ enum Goldens {
 }
 
 /// An image as sRGB bytes, to compare two renderings pixel by pixel.
-struct Pixels {
+struct GoldenPixels {
     let width: Int
     let height: Int
     /// RGBA, premultiplied, row by row from the top.
@@ -116,7 +116,7 @@ struct Pixels {
 
     /// Where `self` and `other` (the same size) differ: white where they agree, darker red the
     /// further apart, and the share of pixels more than `tolerance` (of 255) apart in any channel.
-    func difference(from other: Pixels, tolerance: Int = 40) -> (map: Pixels, share: Double)? {
+    func difference(from other: GoldenPixels, tolerance: Int = 40) -> (map: GoldenPixels, share: Double)? {
         guard width == other.width, height == other.height else { return nil }
         var out = [UInt8](repeating: 255, count: bytes.count)
         var apart = 0
@@ -130,7 +130,7 @@ struct Pixels {
             out[i + 1] = shade
             out[i + 2] = shade
         }
-        return (Pixels(width: width, height: height, bytes: out), Double(apart) / Double(width * height))
+        return (GoldenPixels(width: width, height: height, bytes: out), Double(apart) / Double(width * height))
     }
 }
 
