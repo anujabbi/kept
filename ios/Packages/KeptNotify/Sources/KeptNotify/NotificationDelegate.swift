@@ -14,24 +14,12 @@ import UserNotifications
 /// is delivered as soon as launch ends, and is lost if no delegate is set by then.
 public final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate, Sendable {
     private let receiver: NotificationActionReceiver
-    private let notifications: KeptNotifications
-    private let reminders: ReminderScheduler?
     private let onRoute: @MainActor @Sendable (NotificationRoute) -> Void
 
-    /// - Parameters:
-    ///   - reminders: told when a reminder arrives with KEPT in front, so `reminder_fired` is
-    ///     reported then and not at the next change.
-    ///   - onRoute: the screen a tap or "Open KEPT" asks for. On a cold start it can come before
-    ///     the first screen exists, so the app keeps it until its navigation is ready.
-    public init(
-        receiver: NotificationActionReceiver,
-        notifications: KeptNotifications,
-        reminders: ReminderScheduler? = nil,
-        onRoute: @escaping @MainActor @Sendable (NotificationRoute) -> Void
-    ) {
+    /// `onRoute` is handed the screen a tap or "Open KEPT" asks for. On a cold start it can come
+    /// before the first screen exists, so the app keeps it until its navigation is ready.
+    public init(receiver: NotificationActionReceiver, onRoute: @escaping @MainActor @Sendable (NotificationRoute) -> Void) {
         self.receiver = receiver
-        self.notifications = notifications
-        self.reminders = reminders
         self.onRoute = onRoute
     }
 
@@ -55,11 +43,8 @@ public final class NotificationDelegate: NSObject, UNUserNotificationCenterDeleg
         let shown = KeptNotifications.presentation(request)
         if KeptNotifications.isReminder(request.identifier), shown.contains(.banner) {
             // A rung has just fired over the app: it takes the place of the one before it, as on
-            // Android, and is reported.
-            Task { [notifications, reminders] in
-                await notifications.clearReminder(except: request.identifier)
-                await reminders?.reportFired()
-            }
+            // Android, and is reported now, not at the next change.
+            Task { [receiver] in await receiver.onReminderShown(request.identifier) }
         }
         completionHandler(Self.options(shown))
     }

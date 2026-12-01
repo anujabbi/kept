@@ -262,7 +262,7 @@ public actor ReminderScheduler: ReminderScheduling {
         await inTurn {
             let now = self.time.now()
             let ahead = self.ledger.load().filter { $0.at > now.toEpochMilli() }
-            let unreported = self.reportFired(now: now, allowed: await self.notifications.canPost())
+            let unreported = self.reportRungsFired(by: now, allowed: await self.notifications.canPost())
             self.ledger.save(unreported + ahead)
         }
     }
@@ -285,7 +285,7 @@ public actor ReminderScheduler: ReminderScheduling {
         let allowed = await notifications.canPost()
 
         // The rungs still ahead are dropped from the ledger either way: this run decides them afresh.
-        let unreported = reportFired(now: now, allowed: allowed)
+        let unreported = reportRungsFired(by: now, allowed: allowed)
 
         let remaining = today.habits.filter { !$0.isDone }.map { ReminderPlan.Habit($0) }
         let deadline = ReminderLadder.deadlineAhead(now: now, today: date, lockFromMinute: s.lockFromMinute, dueMinute: s.dueMinute, zone: zone)
@@ -350,7 +350,7 @@ public actor ReminderScheduler: ReminderScheduling {
 
     /// Reports `reminder_fired` for every remembered rung whose time has passed, and returns the
     /// ones that could not be reported from this process, to be kept.
-    private nonisolated func reportFired(now: Instant, allowed: Bool) -> [ScheduledRung] {
+    private nonisolated func reportRungsFired(by now: Instant, allowed: Bool) -> [ScheduledRung] {
         let fired = ledger.load().filter { $0.at <= now.toEpochMilli() }
         guard let analytics else { return Array(fired.suffix(Self.ledgerLimit)) }
         // Switched off in Settings since they were scheduled: they were not shown.

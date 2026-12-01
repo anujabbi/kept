@@ -258,6 +258,29 @@ struct RemindersTests {
         #expect(rig.log.all == ["reminder_fired"])
     }
 
+    // MARK: - A rung arriving with KEPT in front
+
+    @Test func aRungThatArrivesOverTheAppTakesThePlaceOfTheLastAndIsReported() async throws {
+        let rig = try await Rig("06:00")
+        try await rig.habit("Read")
+        await rig.scheduler.rescheduleAll()
+        rig.goTo("07:30")
+        rig.goTo("19:00")
+        #expect(rig.remindersShowing.count == 2)
+        #expect(rig.analytics.events.isEmpty)
+
+        await rig.receiver.onReminderShown("kept.reminder.before_due.2026-11-25")
+
+        #expect(rig.remindersShowing.map(\.identifier) == ["kept.reminder.before_due.2026-11-25"])
+        #expect(rig.analytics.named("reminder_fired").map(\.properties) == [["kind": .string("morning")], ["kind": .string("before_due")]])
+        // Nothing that waits is touched, and the next run reports nothing twice.
+        #expect(rig.waiting.first == "last_call 2026-11-25 20:30")
+        #expect(rig.center.pending.count == 4)
+        await rig.scheduler.rescheduleAll()
+        #expect(rig.analytics.events.count == 2)
+        #expect(rig.center.pending.count == 4)
+    }
+
     // MARK: - The poster
 
     @Test func aReminderPostedNowTakesThePlaceOfTheOneShowing() async throws {

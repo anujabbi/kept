@@ -62,6 +62,12 @@ public struct ReminderPoster: Sendable {
         }
     }
 
+    /// iPhone only: takes down every reminder showing but `identifier`, for a rung that has just
+    /// arrived and takes their place.
+    func keepOnly(_ identifier: String) async {
+        await notifications.clearReminder(except: identifier)
+    }
+
     /// Takes down a reminder that a settings change has just made untrue (issue #9). Turning
     /// reminders off cancels the rungs still waiting, but a notification already showing keeps its
     /// live "Mark done" buttons until something removes it.
@@ -145,6 +151,13 @@ public struct NotificationActionReceiver: Sendable {
         self.habits = habits
         self.lock = lock
         self.reminders = reminders
+    }
+
+    /// A rung arrived with KEPT in front, where the app is told of it: the reminders it follows
+    /// come down, as Android's one reminder id makes them, and it is reported as fired.
+    public func onReminderShown(_ identifier: String) async {
+        await poster.keepOnly(identifier)
+        await reminders.reportFired()
     }
 
     /// Returns the screen to show, or nil when there is none: a "Mark done" button does its work

@@ -41,6 +41,13 @@ struct SystemNotificationCenterTests {
         #expect(Instant(fires) == at("2026-11-25", "19:00", zone: newYork.timeZone))
     }
 
+    @Test func theSystemWorksOutTheSameMomentFromTheTrigger() throws {
+        // A wall-clock time well ahead, read by the system in whatever zone this Mac is in.
+        let fireAt = LocalDateTime.of(2031, 3, 14, 7, 0)
+        let next = try #require(SystemNotificationCenter.trigger(fireAt).nextTriggerDate())
+        #expect(Instant(next) == fireAt.toInstant(zone: .current))
+    }
+
     @Test func aRequestComesBackFromTheSystemUnchanged() {
         // What `setPendingReminders` relies on to leave an unchanged rung alone.
         #expect(SystemNotificationCenter.request(SystemNotificationCenter.systemRequest(rung)) == rung)
