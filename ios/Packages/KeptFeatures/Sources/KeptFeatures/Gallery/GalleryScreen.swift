@@ -300,8 +300,9 @@ public struct GalleryContent: View {
                             sky: Sky.tide,
                             skyHeight: skyHeight,
                             skyContent: {
-                                // Where the hill's crest is, for tests; takes no space and draws nothing.
-                                Color.clear.frame(width: 0, height: 0).offset(y: inset + Double(crest)).accessibilityIdentifier("collection_crest")
+                                // Where the hill's crest is, for tests; draws nothing. One point, not none: a UI test
+                                // cannot read where an element of no size is.
+                                Color.clear.frame(width: 1, height: 1).offset(y: inset + Double(crest)).accessibilityIdentifier("collection_crest")
                                 SprigView(form: form, pose: .wave, wilted: s.state.wilted)
                                     .frame(width: sprig, height: sprig)
                                     .offset(x: sprigLeft, y: sprigTop)
@@ -323,14 +324,14 @@ public struct GalleryContent: View {
                         .padding(EdgeInsets(top: grid.snapped(4), leading: 24, bottom: grid.snapped(10), trailing: 24))
                         FormsGrid(cards: cards, screenDp: screen)
                     }
-                    .accessibilityIdentifier("collection_page")
+                    .containerIdentifier("collection_page")
                 }
                 .scrollBounceBehavior(.basedOnSize)
                 .scrollIndicators(.hidden)
             }
         }
         .background(D.cream)
-        .accessibilityIdentifier("collection_screen")
+        .containerIdentifier("collection_screen")
     }
 
     private func record(_ metrics: CollectionMetrics) {
@@ -428,7 +429,7 @@ private struct FormsGrid: View {
             }
         }
         .padding(EdgeInsets(top: 0, leading: grid.snapped(gridSide), bottom: 28, trailing: grid.snapped(gridSide)))
-        .accessibilityIdentifier("collection_grid")
+        .containerIdentifier("collection_grid")
     }
 }
 
@@ -564,7 +565,7 @@ struct FormSheetContent: View {
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 32)
-            .accessibilityIdentifier("collection_share_sheet")
+            .containerIdentifier("collection_share_sheet")
         }
         .frame(maxWidth: .infinity)
     }

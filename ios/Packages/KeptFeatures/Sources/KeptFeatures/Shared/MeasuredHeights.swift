@@ -23,15 +23,22 @@ struct MeasuringHeights<ID: Hashable & Sendable, Probes: View, Content: View>: V
 
     var body: some View {
         ZStack(alignment: .topLeading) { probes }
-            .opacity(0)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
+            // `hidden()`, not a clear opacity with `accessibilityHidden`: only this keeps the
+            // probes' texts out of the accessibility tree (checked in the Simulator).
+            .hidden()
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .overlayPreferenceValue(MeasuredHeightsKey<ID>.self) { heights in content(heights) }
     }
 }
 
 extension View {
+    /// Android's `testTag` on a layout: names this container for UI tests and leaves the names
+    /// of what is inside it alone. A plain `accessibilityIdentifier` on a stack is handed down to
+    /// every element in it, over their own.
+    func containerIdentifier(_ identifier: String) -> some View {
+        accessibilityElement(children: .contain).accessibilityIdentifier(identifier)
+    }
+
     /// Reports this view's height, at the height it wants for the width it was given, to the
     /// `MeasuringHeights` around it.
     func measuredHeight<ID: Hashable & Sendable>(_ id: ID) -> some View {

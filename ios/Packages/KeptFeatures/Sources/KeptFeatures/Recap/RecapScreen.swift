@@ -24,15 +24,16 @@ public struct RecapUi: Equatable, Sendable {
 }
 
 /// The recap of one closed day. `date` is the day's key (`2026-11-20`), as the route carries it on
-/// Android. A key that is not a date shows "Nothing recorded." (Android would not open the page).
+/// Android. A key that is not a date shows "Nothing recorded."; Android stops with an error there.
 @MainActor @Observable
 public final class RecapViewModel {
     public private(set) var state: RecapUi
 
     @ObservationIgnored private let deps: Dependencies
     @ObservationIgnored private let date: LocalDate?
-    /// Android keeps this in the saved state under `keyIntroPlayed`, so a rotation does not replay
-    /// the moment. The view model here lives exactly as long as the screen is shown.
+    /// Android keeps this in the saved state (`recap_intro_played`), so a rotation does not replay
+    /// the moment. The view model here lives exactly as long as the screen is shown. Not observed:
+    /// the page that started the moment must not be drawn again for having started it.
     @ObservationIgnored private var introPlayed = false
 
     public init(deps: Dependencies, date: String) {
@@ -55,8 +56,6 @@ public final class RecapViewModel {
     public func introStarted() {
         introPlayed = true
     }
-
-    public static let keyIntroPlayed = "recap_intro_played"
 }
 
 public struct RecapScreen: View {
@@ -369,8 +368,9 @@ public struct RecapContent: View {
                 }
                 KeptText(words.doneButton, style: DaybreakType.button, textAlign: .center).frame(width: labelWidth).measuredHeight(Part.doneLabel)
             } content: { (heights: [Part: Double]) in
+                // Heights in whole pixels, then back to points rounded up (`grid.dp`), so the page
+                // asks for at least the room it needs and never scrolls by a pixel.
                 let grid = PixelGrid(displayScale)
-                // Rounded up, so the page asks for at least the room it needs and never scrolls by a pixel.
                 let textPx = grid.textPx(height: heights[.headline] ?? 0, style: headlineStyle, fontScale: fontScale)
                     + (words.line == nil ? 0 : grid.px(Headline.lineGap) + grid.textPx(height: heights[.line] ?? 0, style: Headline.lineStyle, fontScale: fontScale))
                 // Each part and the space between them in whole pixels, as Android adds them up.
@@ -402,8 +402,9 @@ public struct RecapContent: View {
                         sky: recapSky(outcome),
                         skyHeight: skyHeight,
                         skyContent: {
-                            // Where the hill's crest is, for tests; takes no space and draws nothing.
-                            Color.clear.frame(width: 0, height: 0).offset(y: inset + Double(spot.crestDp)).accessibilityIdentifier("recap_crest")
+                            // Where the hill's crest is, for tests; draws nothing. One point, not none: a UI test
+                            // cannot read where an element of no size is.
+                            Color.clear.frame(width: 1, height: 1).offset(y: inset + Double(spot.crestDp)).accessibilityIdentifier("recap_crest")
                             Headline(text: words.headline, style: headlineStyle, line: words.line, width: textWidth)
                                 .padding(.top, inset + Double(RecapSprig.textTopDp))
                                 .padding(.leading, Double(RecapSprig.textSideDp))
@@ -433,13 +434,13 @@ public struct RecapContent: View {
                         }
                     )
                     .frame(height: total)
-                    .accessibilityIdentifier("recap_page")
+                    .containerIdentifier("recap_page")
                 }
                 .scrollBounceBehavior(.basedOnSize)
                 .scrollIndicators(.hidden)
             }
         }
-        .accessibilityIdentifier("recap_screen")
+        .containerIdentifier("recap_screen")
         // Android's `LaunchedEffect(play)`: the moment starts when it is decided, once.
         .task(id: play) {
             moment.decide(kept: kept, playIntro: playIntro, reduce: reduce)
@@ -535,7 +536,7 @@ private struct Stats: View {
         }
         .padding(.horizontal, 24)
         .frame(maxWidth: .infinity)
-        .accessibilityIdentifier("recap_stats")
+        .containerIdentifier("recap_stats")
     }
 }
 
@@ -598,7 +599,7 @@ private struct ProgressCard: View {
         .padding(EdgeInsets(top: 16, leading: 16, bottom: 18, trailing: 16))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(D.purplePale, in: RoundedRectangle(cornerRadius: 24, style: .circular))
-        .accessibilityIdentifier("recap_progress")
+        .containerIdentifier("recap_progress")
         .padding(.horizontal, PixelGrid(displayScale).snapped(20))
     }
 }
@@ -743,6 +744,8 @@ private struct Bar: View {
         }
         .frame(height: RecapBar.height)
         .background(D.purpleTrack, in: RoundedRectangle(cornerRadius: 8, style: .circular))
+        // Decoration, as on Android, where the bar has no semantics: VoiceOver reads the two
+        // lines above it.
         .accessibilityHidden(true)
         .accessibilityIdentifier("recap_bar")
     }
