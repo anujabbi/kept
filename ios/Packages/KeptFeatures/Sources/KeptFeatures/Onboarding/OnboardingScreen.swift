@@ -428,9 +428,14 @@ public struct OnboardingScreen: View {
     @Environment(\.localReduceMotion) private var reduceMotion
 
     public init(deps: Dependencies, onDone: @escaping () -> Void) {
+        self.init(vm: OnboardingViewModel(deps: deps), deps: deps, onDone: onDone)
+    }
+
+    /// The screen over a view model a test holds, to move it from outside.
+    init(vm: OnboardingViewModel, deps: Dependencies, onDone: @escaping () -> Void) {
         self.deps = deps
         self.onDone = onDone
-        _vm = State(initialValue: OnboardingViewModel(deps: deps))
+        _vm = State(initialValue: vm)
     }
 
     public var body: some View {
