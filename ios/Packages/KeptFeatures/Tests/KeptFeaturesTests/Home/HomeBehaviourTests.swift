@@ -161,6 +161,38 @@ struct HomeBehaviourTests {
         }
     }
 
+    /// iPhone only, so no Kotlin test behind it: while a lock holds, "Apps are locked" comes first
+    /// among the banners and opens the in-app Locked screen; it is not shown beside "Lock is off".
+    @Test func theLockedBannerComesFirstAndOpensTheLockedScreen() async throws {
+        var s = HomeFixtures.state(total: 2, done: 0, firstLanding: true)
+        s.lockActive = true
+        #expect(homeBanners(s) == [.locked, .firstLanding(body: firstLandingBody)])
+        #expect(IPhoneCopy.lockedBannerTitle == "Apps are locked" && IPhoneCopy.lockedBannerAction == "Open")
+        let render = try HomeRender.draw("ios_home_locked_banner", s)
+        let banner = try render.tags.frame("home_locked")
+        #expect(banner.maxY <= (try render.tags.top("home_first_landing")))
+        #expect(banner.height >= 48)
+        // The banner is the purple tint, 20pt in from the page's sides like the others.
+        #expect(abs(banner.minX - 20) < 0.5 && abs(banner.maxX - (Screen.phone.widthPoints - 20)) < 0.5)
+        #expect(render.pixels.argb(atX: banner.minX + 8, y: banner.midY) == 0xFFEC_E9FF)
+
+        var lockOff = HomeFixtures.state(total: 2, done: 0, lockOff: true)
+        lockOff.lockActive = true
+        #expect(!homeBanners(lockOff).contains(.locked))
+        #expect(!layout(lockOff).has("home_locked"))
+        #expect(!layout(HomeFixtures.state(total: 2, done: 0)).has("home_locked"))
+
+        try await LiveStage.whenClicksLand {
+            let calls = HomeCalls()
+            let stage = LiveStage { HomeFrame(s: s, actions: calls.actions()) }
+            defer { stage.close() }
+            await stage.settle()
+            try await stage.click("home_locked")
+            #expect(calls.locked == 1)
+            #expect(calls.permissions == 0)
+        }
+    }
+
     @Test func noHabitsShowsTheAddRow() async throws {
         let s = HomeFixtures.state(total: 0, done: 0)
         #expect(layout(s).has("home_add_first"))

@@ -50,6 +50,38 @@ struct HomeRoomTests {
         #expect(abs(try tags.frame("home_sprig").width - 150) <= 0.5)
     }
 
+    /// The same Home on iPhones, under their own bars. No Kotlin test behind this one: it records
+    /// what the shorter screens come to. On the tallest iPhone everything shows as on Android; on
+    /// a 6.1-inch one the banner and both habits show and the weekly card runs under the tab bar,
+    /// a scroll away.
+    @Test func afterOnboardingOnIPhones() throws {
+        func home(width: Double, height: Double, top: Double, bottom: Double, scrolledTo tag: String? = nil) throws -> Tags {
+            let screen = Screen(width: Int(width * Goldens.density), height: Int(height * Goldens.density))
+            let bars = WindowInsets(statusBars: top, navigationBars: bottom)
+            let open = Tags.layout(screen: screen) { HomeFrame(s: afterOnboarding()).environment(\.windowInsets, bars) }
+            guard let tag else { return open }
+            let scroll = try open.scroll(to: tag)
+            return Tags.layout(screen: screen) { HomeFrame(s: afterOnboarding()).environment(\.windowInsets, bars).environment(\.homeRenderScroll, scroll) }
+        }
+        // iPhone 16 Pro Max: 440 × 956, a 62pt top inset, 34pt under the tab bar.
+        let max = try home(width: 440, height: 956, top: 62, bottom: 34)
+        for tag in ["home_first_landing", "home_habit_1", "home_habit_2", "home_weekly_card_1"] {
+            #expect(try max.bottom(tag) <= max.top("home_tab_bar"), "\(tag) on the largest iPhone")
+        }
+        // iPhone 16: 393 × 852, 59pt and 34pt.
+        let phone = try home(width: 393, height: 852, top: 59, bottom: 34)
+        for tag in ["home_first_landing", "home_habit_1", "home_habit_2"] {
+            #expect(try phone.bottom(tag) <= phone.top("home_tab_bar"), "\(tag) on a 6.1-inch iPhone")
+        }
+        #expect(try phone.top("home_weekly_card_1") < phone.top("home_tab_bar"), "the card starts on the first screen")
+        #expect(try phone.bottom("home_weekly_card_1") > phone.top("home_tab_bar"), "and ends under the tab bar")
+        // Its today row, the lowest part, comes into view when the page is scrolled to it.
+        let scrolled = try home(width: 393, height: 852, top: 59, bottom: 34, scrolledTo: "home_weekly_today_1")
+        #expect(try scrolled.bottom("home_weekly_today_1") <= scrolled.top("home_tab_bar") + 0.5)
+        // The crest keeps its distance to the status bar's inset.
+        #expect(abs(try phone.top("home_crest") - (59 + 158)) <= 2)
+    }
+
     @Test func with2HabitsTheLastSevenDaysAndTheShieldScrollUnderTheWeeklyCard() throws {
         let tags = try Tags.home(afterOnboarding())
         #expect(try tags.frame("home_page").insetBy(dx: -0.5, dy: -0.5).contains(try tags.frame("home_week")), "the week is part of the page")

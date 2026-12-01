@@ -112,4 +112,37 @@ struct HomeScreenshotTests {
     func matchesTheAndroidGolden(_ shot: HomeShot) async throws {
         try await HomeGolden.check(shot)
     }
+
+    /// Home under real system bars, which the goldens are taken without: the reference phone's
+    /// capture `docs/ios/phase0/shots/home_seeded_0of2.png` (1080 × 2400, a 136px status bar and a
+    /// 63px navigation bar). The sky runs under the status bar, the hill and everything on it sit
+    /// that much lower, and the tab bar stands clear of the bar at the bottom. What differs is
+    /// what a render cannot have: the status bar's icons, the gesture handle, and Sprig dozing.
+    /// No Kotlin test behind this one.
+    @Test func withSystemBarsItMatchesThePhoneCapture() async throws {
+        let capture = try #require(Goldens.shot("home_seeded_0of2"), "missing the phone capture")
+        // The capture was taken on a Tuesday.
+        let tuesday = LocalDate.of(2026, 11, 24)
+        var s = HomeFixtures.state(total: 2, done: 0)
+        s.date = tuesday
+        s.lastSeven = stride(from: 6, through: 0, by: -1).map { back in
+            let d = tuesday.minusDays(back)
+            let record: DayRecordEntity? = switch back {
+            case 0: nil
+            case 5: DayRecordEntity(date: d.description, shieldConsumed: true, finalized: true)
+            default: DayRecordEntity(date: d.description, countedForStreak: true, finalized: true)
+            }
+            return (d, record)
+        }
+        let screen = Screen(width: capture.width, height: capture.height)
+        let bars = WindowInsets(statusBars: 136 / Goldens.density, navigationBars: 63 / Goldens.density)
+        let name = "ios_home_with_system_bars"
+        try Shot.page(name, width: screen.widthPoints, height: screen.heightPoints) {
+            HomeFrame(s: s).environment(\.windowInsets, bars)
+        }
+        let source = try #require(CGImageSourceCreateWithURL(Render.directory.appendingPathComponent("\(name).png") as CFURL, nil))
+        let render = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
+        let difference = try await GoldenDifference.between("home_with_system_bars", golden: capture, render: render)
+        #expect(difference.apart < 0.006, "\(difference.apart * 100)% of pixels differ from the phone capture beyond a \(GoldenPixels.shift)px shift")
+    }
 }
