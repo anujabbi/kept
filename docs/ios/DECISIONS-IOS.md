@@ -48,3 +48,13 @@ Where the skeleton departs from the Architecture section of IOS-PLAN.md, and why
   only the four local packages.
 - **Apple's Screen Time name types are not `Sendable`**, so `LockNames` exposes them as computed
   properties rather than stored constants. No `@preconcurrency` or unsafe opt-outs.
+
+## Open: needs the owner
+
+Things the port could not settle alone. Each has a default in place so the app works meanwhile.
+
+| # | Question | Default in the build |
+|---|---|---|
+| A1 | **Account copy mentions only Google.** The copy is final, but iPhone adds Sign in with Apple: "Your KEPT account uses your Google name and email. Nothing else." and the delete-account body both say Google. | The Android lines are shown unchanged; the Apple button says "Sign in with Apple". |
+| A2 | **Deleting an account does not revoke the Sign in with Apple token.** App Store guideline 5.1.1(v) asks for it. It needs a server-side call to Apple with a client secret (a Supabase edge function), which does not exist. | Delete removes the Supabase user and the local session only. |
+| A3 | **The signed-in session survives deleting and reinstalling the app** (it is in the Keychain). On Android a reinstall signs you out. | Left as iOS behaves. |
