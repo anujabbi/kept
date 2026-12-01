@@ -33,7 +33,10 @@ enum OnboardingFixtures {
     static let exceptions = ["Spotify", "Google Classroom"]
 }
 
-/// Every screen the issue lists, by golden name.
+/// Every screen the issue lists, by golden name. The Android list ends with the exceptions and
+/// permissions bodies in settings mode; here those two are drawn with Settings (`settingsScreens`).
+/// The exceptions and permissions steps are the iPhone's pages: two picked apps as the app would
+/// list them, and the iPhone's three cards.
 @MainActor let onboardingScreens: [(String, AnyView)] = [
     ("welcome", AnyView(WelcomeStep(onStart: {}))),
     ("habits", AnyView(HabitsStep(s: OnboardingFixtures.habits, onToggle: { _ in }, onCadence: { _ in }, onAddOwn: {}, onBack: {}, onContinue: {}))),
@@ -70,13 +73,16 @@ struct OnboardingShots {
         return screen.1
     }
 
-    /// Draws the screen at the golden's size, writes `<golden>.png`, `<golden>_diff.png` and
-    /// `cmp_<golden>.png` (the golden, this package's drawing and where they differ, side by side)
-    /// to the render folder, and holds the share of pixels apart under `limit`.
+    /// Draws the screen at the golden's size, writes `<golden>.png` and `<golden>_diff.png` to the
+    /// render folder (and, with `KEPT_RENDER_DIR` set, `cmp_<golden>.png`: the golden, this
+    /// package's drawing and where they differ, side by side), and holds the share of pixels apart
+    /// under `limit`.
     func shot(_ name: String, _ fontScale: Double, limit: Double, sourceLocation: SourceLocation = #_sourceLocation) throws {
         let golden = golden(name, fontScale)
         let result = try PageGolden.compare(golden, fontScale: fontScale) { view(name) }
-        if let theirs = result.theirs.image, let ours = result.ours.image,
+        // The side-by-side picture is for someone looking: only when they said where to put it.
+        if ProcessInfo.processInfo.environment["KEPT_RENDER_DIR"]?.isEmpty == false,
+           let theirs = result.theirs.image, let ours = result.ours.image,
            let map = PageGolden.load(Render.directory.appendingPathComponent("\(golden)_diff.png")),
            let row = Self.sideBySide([theirs, ours, map]) {
             PageGolden.write(row, Render.directory.appendingPathComponent("cmp_\(golden).png"))
@@ -132,9 +138,9 @@ struct OnboardingShots {
     }
 
     /// A footer button that carries no tag bounds (the Settings bodies' Continue, the promise's
-    /// Done): found in the drawing as the lowest run of its fill colour 40pt in from the left,
-    /// which is inside the pill's round end and before its words, and held to be whole (a 56pt
-    /// pill is 53pt tall there) and on screen.
+    /// Done): found in a drawing at one pixel to the point as the lowest run of its fill colour
+    /// 40pt in from the left, which is inside the pill's round end and before its words, and held
+    /// to be whole (a 56pt pill is 53pt tall there, less its two blended edges) and on screen.
     private func assertPillOnScreen(_ at: String, _ what: String, _ pixels: Pixels, fill: UInt32) {
         let x = Int(40 * pixels.scale)
         var bottom: Int?
@@ -152,7 +158,7 @@ struct OnboardingShots {
             return
         }
         let tall = Double(bottom - top + 1) / pixels.scale
-        #expect(tall >= 52.5, "\(at): \(what) is cut off (\(tall)pt of it shows)")
+        #expect(tall >= 50, "\(at): \(what) is cut off (\(tall)pt of it shows)")
         #expect(Double(bottom + 1) / pixels.scale <= height - 20, "\(at): \(what) runs off the bottom")
     }
 
@@ -176,9 +182,11 @@ struct OnboardingShots {
     /// reports where it is laid out (`testTag`); what `KeptUI` and the Settings bodies draw carries
     /// no bounds, so the page title is checked from its words and width, the progress bar from the
     /// header row it sits in, and the Settings bodies' Continue and the promise's Done in the drawing.
-    func everyStateFits() throws {
+    func everyStateFits() async throws {
         for f in [1.0, 1.3, 2.0] {
             for (name, view) in onboardingScreens {
+                // Lets a test that is waiting for its store take a turn between two layouts.
+                await Task.yield()
                 let at = "\(name)\(prefix) at font \(f)"
                 let tags = Tags.layout(fontScale: f, screen: screen) { view }
                 switch name {
@@ -202,8 +210,7 @@ struct OnboardingShots {
                     #expect(try tags.bottom("ready_title") <= (try tags.top("ready_crest")), "\(at): the title runs into the hill")
                     try assertOnScreen(at, tags, "onboarding_finish")
                 case "promise":
-                    let pixels = try Shot.page("onboarding_fits", fontScale: f, width: width, height: height) { view }
-                    assertPillOnScreen(at, "promise_done", pixels, fill: 0xFF1E_1B3C)
+                    assertPillOnScreen(at, "promise_done", try sketch(view, fontScale: f, width: width, height: height), fill: 0xFF1E_1B3C)
                 case "ready_weekly":
                     try assertOnScreen(at, tags, "onboarding_finish")
                 default:
@@ -215,9 +222,9 @@ struct OnboardingShots {
                         try assertOnScreen(at, tags, "account_sign_in")
                         try assertOnScreen(at, tags, "account_sign_in_apple")
                     } else if name == "exceptions" || name.hasPrefix("permissions") {
-                        let pixels = try Shot.page("onboarding_fits", fontScale: f, width: width, height: height) { view }
                         // "Continue" is ink; "Continue without the lock" is the muted fill.
-                        assertPillOnScreen(at, "onboarding_next", pixels, fill: name == "permissions_missing" ? 0xFF5C_5878 : 0xFF1E_1B3C)
+                        let fill: UInt32 = name == "permissions_missing" ? 0xFF5C_5878 : 0xFF1E_1B3C
+                        assertPillOnScreen(at, "onboarding_next", try sketch(view, fontScale: f, width: width, height: height), fill: fill)
                     } else {
                         try assertOnScreen(at, tags, "onboarding_next")
                     }

@@ -45,5 +45,5 @@ struct OnboardingScreenshotTests {
     @Test func readyWeekly() throws { try shots.shot("ready_weekly", 1, limit: 0.045) }
     @Test func readyWeeklyFont2() throws { try shots.shot("ready_weekly", 2, limit: 0.075) }
 
-    @Test func everyStateFits() throws { try shots.everyStateFits() }
+    @Test func everyStateFits() async throws { try await shots.everyStateFits() }
 }

@@ -319,6 +319,24 @@ final class OnboardingDriver {
 /// `text` with every space a no-break space, as the copy writes a time or "4 days a week".
 func noBreak(_ text: String) -> String { text.replacingOccurrences(of: " ", with: "\u{00A0}") }
 
+/// `view` drawn as a render test draws a page (the theme with reduce motion on, laid out on the
+/// goldens' pixel grid), but at one pixel to the point and without writing a file: for a check
+/// that only has to find something in the drawing, at a fraction of a full render's time.
+@MainActor
+func sketch(_ view: some View, fontScale: Double = 1, width: Double = Shot.width, height: Double = Shot.height) throws -> Pixels {
+    let content = KeptTheme(reduceMotion: true) {
+        view.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).background(DaybreakColors.cream)
+    }
+    .environment(\.keptFontScale, fontScale)
+    .environment(\.keptStaticRender, true)
+    .environment(\.displayScale, Goldens.density)
+    .frame(width: width, height: height)
+    .environment(\.colorScheme, .light)
+    let renderer = ImageRenderer(content: content)
+    renderer.scale = 1
+    return Pixels(try #require(renderer.cgImage), scale: 1)
+}
+
 /// How big `view` comes out on its own at a font scale, in points: what an Android test reads as
 /// a node's size. For a part of `KeptUI` that reports no bounds from inside a page.
 @MainActor
