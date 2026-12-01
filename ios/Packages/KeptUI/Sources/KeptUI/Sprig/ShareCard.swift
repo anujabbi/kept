@@ -25,7 +25,7 @@ public enum ShareCard {
     }
 
     /// What the share sheet is given: the card as a PNG file, and the text that goes with it.
-    public struct Shared: Equatable, Sendable {
+    public struct Item: Equatable, Sendable {
         public let file: URL
         public let text: String
 
@@ -67,13 +67,13 @@ public enum ShareCard {
     /// from cannot be added without the event coming with it (issue #10): `capture` is the app's
     /// analytics, called with `event` once the card is ready.
     @MainActor
-    public static func share(content: Content, capture: (String) -> Void) throws -> Shared {
+    public static func share(content: Content, capture: (String) -> Void) throws -> Item {
         let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first ?? FileManager.default.temporaryDirectory
         return try share(content: content, capture: capture, directory: caches.appendingPathComponent("share", isDirectory: true))
     }
 
     @MainActor
-    static func share(content: Content, capture: (String) -> Void, directory: URL) throws -> Shared {
+    static func share(content: Content, capture: (String) -> Void, directory: URL) throws -> Item {
         guard let image = render(content: content, face: .displayExtrabold) else { throw ShareError.notRendered }
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let file = directory.appendingPathComponent("kept_\(Int(Date().timeIntervalSince1970 * 1000)).png")
@@ -83,7 +83,7 @@ public enum ShareCard {
         CGImageDestinationAddImage(destination, image, nil)
         guard CGImageDestinationFinalize(destination) else { throw ShareError.notWritten(file) }
         capture(event)
-        return Shared(file: file, text: "\(content.headline) · \(content.subline)")
+        return Item(file: file, text: "\(content.headline) · \(content.subline)")
     }
 
     public static func formHeadline(form: SprigForm, streak: Int) -> String {

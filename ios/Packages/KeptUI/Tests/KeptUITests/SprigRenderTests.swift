@@ -172,6 +172,182 @@ struct SprigRenderTests {
             try Render.png(sheet, width: 3 * 208 + 24, scale: 1.5, name: "sprig-vs-android-\(index + 1)")
         }
     }
+
+    /// Sprig as the Android screens show it, at their sizes and on their skies: the moments, the
+    /// collection hero, the recap, the break screen at full and drained colour, and the lock
+    /// screen. Sprig is found in each golden by its body colour, the same Sprig is drawn here at
+    /// the size that fits best, and every pixel fully inside the drawing is compared, down to
+    /// where the screen's hill or the box's bottom edge cuts it off.
+    @Test func sprigOnTheAndroidScreens() throws {
+        let cases: [(golden: String, spec: SprigSpec, dp: ClosedRange<Double>)] = [
+            ("celebrate_font1.0", SprigSpec(form: .bloom, pose: .cheer), 260...260),
+            ("evolve_bud_font1.0", SprigSpec(form: .bud, pose: .cheer), 280...280),
+            ("evolve_thicket_font1.0", SprigSpec(form: .thicket, pose: .cheer), 280...280),
+            ("evolve_grove_font1.0", SprigSpec(form: .grove, pose: .cheer), 280...280),
+            ("evolve_ancient_font1.0", SprigSpec(form: .ancient, pose: .cheer), 280...280),
+            ("evolve_celestial_font1.0", SprigSpec(form: .celestial, pose: .cheer), 280...280),
+            ("collection_day12_font1.0", SprigSpec(form: .bloom, pose: .wave), 150...200),
+            ("collection_day100_font1.0", SprigSpec(form: .celestial, pose: .wave), 150...200),
+            ("recap_kept_font1.0", SprigSpec(form: .bloom, pose: .cheer), 110...250),
+            ("recap_slipped_font1.0", SprigSpec(form: .sprig, pose: .droop), 110...250),
+            ("break_60s_font1.0", SprigSpec(form: .bloom, pose: .droop, tear: true), 170...230),
+            ("break_0s_font1.0", SprigSpec(form: .bloom, pose: .droop, tear: true, saturation: 0.25), 170...230),
+            ("lock_0of2_font1.0", SprigSpec(form: .bloom, pose: .guard), 150...180),
+            ("lock_night_font1.0", SprigSpec(form: .bloom, pose: .sleep), 150...180),
+        ]
+        var rows: [Comparison] = []
+        for (name, spec, dp) in cases {
+            let golden = try #require(Goldens.golden(name), "missing golden \(name)")
+            let theirs = try #require(Pixels(golden))
+            // The body colour, drained as the spec drains it.
+            let grey = (0.213 * 0x8B + 0.715 * 0x7C + 0.072 * 0xF6) * (1 - spec.saturation)
+            let body = (r: Int((grey + spec.saturation * 0x8B).rounded()), g: Int((grey + spec.saturation * 0x7C).rounded()), b: Int((grey + spec.saturation * 0xF6).rounded()))
+            let found = try #require(theirs.sprigBody(body), "no Sprig found in \(name)")
+            let drop = spec.pose == .droop ? 4.0 : 0
+
+            /// This Sprig at `pixels` across, where it sits best on the golden, and how well.
+            func fit(_ pixels: Int) throws -> (ours: Pixels, dx: Int, dy: Int, side: Double, score: Double) {
+                let side = Double(pixels) / Goldens.density
+                let mine = try #require(ImageRenderer.image(Canvas { context, size in context.drawSprig(spec: spec, size: size) }.frame(width: side, height: side), scale: Goldens.density))
+                let ours = try #require(Pixels(mine, clear: true))
+                let unit = Double(pixels) / 120
+                let x = Int((found.middle - 60 * unit).rounded())
+                let y = Int((Double(found.top) - (34 + drop) * unit).rounded())
+                // A sample of the sprout, the dome and the eyes, which are above any hill.
+                var samples: [(x: Int, y: Int, colour: (r: Int, g: Int, b: Int))] = []
+                for row in stride(from: Int(4 * unit), to: Int(62 * unit), by: 4) {
+                    for column in stride(from: 0, to: ours.width, by: 4) where ours.alpha(column, row) == 255 {
+                        samples.append((column, row, ours.colour(column, row)))
+                    }
+                }
+                var best = (dx: x, dy: y, score: Double.infinity)
+                for dy in y - 3...y + 3 {
+                    for dx in x - 2...x + 2 {
+                        var apart = 0
+                        var compared = 0
+                        for sample in samples where sample.y + dy >= 0 && sample.y + dy < theirs.height && sample.x + dx >= 0 && sample.x + dx < theirs.width {
+                            compared += 1
+                            if theirs.distance(sample.x + dx, sample.y + dy, from: sample.colour) > 40 { apart += 1 }
+                        }
+                        let score = Double(apart) / Double(max(compared, 1))
+                        if score < best.score { best = (dx, dy, score) }
+                    }
+                }
+                return (ours, best.dx, best.dy, side, best.score)
+            }
+            // The body's width in the golden is at most 88 units of it, and not much less.
+            let least = Int((Double(found.width) / 88 * 120).rounded(.down))
+            var best = try fit(least)
+            for pixels in least + 1...least + 8 {
+                let candidate = try fit(pixels)
+                if candidate.score < best.score { best = candidate }
+            }
+            let ours = best.ours
+            #expect(dp.contains(best.side.rounded()), "\(name): Sprig is \(best.side)dp, the inventory says \(dp)")
+
+            // Down from the top, as far as the rows still show Sprig and not the hill in front of it.
+            func apart(_ row: Int) -> (apart: Int, compared: Int) {
+                guard row + best.dy >= 0, row + best.dy < theirs.height else { return (0, 0) }
+                var apart = 0
+                var compared = 0
+                for column in 0..<ours.width where ours.alpha(column, row) == 255 && column + best.dx >= 0 && column + best.dx < theirs.width {
+                    compared += 1
+                    if theirs.distance(column + best.dx, row + best.dy, from: ours.colour(column, row)) > 40 { apart += 1 }
+                }
+                return (apart, compared)
+            }
+            var total = (apart: 0, compared: 0)
+            var bottom = 0
+            while bottom < ours.height {
+                let row = apart(bottom)
+                if bottom > ours.height * 4 / 10, Double(row.apart) > Double(row.compared) * 0.1 { break }
+                total = (total.apart + row.apart, total.compared + row.compared)
+                bottom += 1
+            }
+            let share = Double(total.apart) / Double(max(total.compared, 1))
+            #expect(total.compared > 2_000, "\(name): pixels compared")
+            #expect(share < 0.004, "\(name): \(share * 100)% of Sprig's pixels differ from the Android golden")
+
+            // For the eye: the golden's crop, and this Sprig on the golden's own sky.
+            let margin = Double(ours.width) / 10
+            let reach = CGRect(x: best.dx, y: best.dy, width: ours.width, height: ours.height)
+                .insetBy(dx: -margin, dy: -margin).intersection(CGRect(x: 0, y: 0, width: golden.width, height: golden.height)).integral
+            let crop = try #require(golden.cropping(to: reach))
+            let sky = theirs.colour(min(theirs.width - 1, max(0, best.dx + ours.width / 2)), max(0, best.dy - Int(margin / 2)))
+            let side = best.side
+            let origin = CGPoint(x: (Double(best.dx) - reach.minX) / Goldens.density, y: (Double(best.dy) - reach.minY) / Goldens.density)
+            let onSky = try #require(ImageRenderer.image(
+                Canvas { context, _ in
+                    var context = context
+                    context.translateBy(x: origin.x, y: origin.y)
+                    context.drawSprig(spec: spec, size: CGSize(width: side, height: side))
+                }
+                .frame(width: reach.width / Goldens.density, height: reach.height / Goldens.density)
+                .background(Color(.sRGB, red: Double(sky.r) / 255, green: Double(sky.g) / 255, blue: Double(sky.b) / 255)),
+                scale: Goldens.density
+            ))
+            let rowsCompared = "\(bottom * 120 / ours.height) of 120 units down"
+            rows.append(Comparison(name: "\(name) (\(String(format: "%.1f", side))dp, compared \(rowsCompared))", android: crop, ios: onSky, map: nil, share: share))
+        }
+        for (index, chunk) in stride(from: 0, to: rows.count, by: 5).map({ Array(rows[$0..<min($0 + 5, rows.count)]) }).enumerated() {
+            let sheet = VStack(alignment: .leading, spacing: 10) {
+                Text("On the Android screen · the same Sprig drawn here").font(.system(size: 12, weight: .semibold))
+                ForEach(chunk, id: \.name) { ComparisonRow(comparison: $0, width: 240) }
+            }
+            .padding(12)
+            .background(DaybreakColors.cream)
+            try Render.png(sheet, width: 2 * 248 + 24, scale: 1.5, name: "sprig-on-screens-\(index + 1)")
+        }
+    }
+
+    /// Captures from the reference phone, where Sprig is moving, beside the still frame of the
+    /// same form and pose drawn here at the same size. For the eye only: the phone's Sprig is
+    /// caught mid-sway, mid-wave or mid-bounce, so the two are not expected to match to the pixel.
+    @Test func besideThePhoneCaptures() throws {
+        let cases: [(shot: String, spec: SprigSpec)] = [
+            ("onb0_welcome", SprigSpec(form: .bud, pose: .wave)),
+            ("collection", SprigSpec(form: .bloom, pose: .wave)),
+            ("evolve", SprigSpec(form: .thicket, pose: .cheer)),
+            ("moment_promise_kept", SprigSpec(form: .bloom, pose: .cheer)),
+            ("recap_kept", SprigSpec(form: .thicket, pose: .cheer)),
+            ("home_done", SprigSpec(form: .bloom, pose: .cheer)),
+            ("lock_open", SprigSpec(form: .bloom, pose: .cheer)),
+            ("lock_night", SprigSpec(form: .bloom, pose: .sleep)),
+        ]
+        var rows: [Comparison] = []
+        for (name, spec) in cases {
+            let shot = try #require(Goldens.shot(name), "missing capture \(name)")
+            let theirs = try #require(Pixels(shot))
+            let found = try #require(theirs.sprigBody((r: 0x8B, g: 0x7C, b: 0xF6)), "no Sprig found in \(name)")
+            let unit = Double(found.width + 1) / 88
+            let side = unit * 120 / Goldens.density
+            let box = CGRect(x: found.middle - 60 * unit, y: Double(found.top) - 34 * unit, width: 120 * unit, height: 120 * unit)
+            let reach = box.insetBy(dx: -14 * unit, dy: -14 * unit).intersection(CGRect(x: 0, y: 0, width: shot.width, height: shot.height)).integral
+            let crop = try #require(shot.cropping(to: reach))
+            let sky = theirs.colour(Int(box.midX), max(0, Int(box.minY - 6 * unit)))
+            let origin = CGPoint(x: (box.minX - reach.minX) / Goldens.density, y: (box.minY - reach.minY) / Goldens.density)
+            let mine = try #require(ImageRenderer.image(
+                Canvas { context, _ in
+                    var context = context
+                    context.translateBy(x: origin.x, y: origin.y)
+                    context.drawSprig(spec: spec, size: CGSize(width: side, height: side))
+                }
+                .frame(width: reach.width / Goldens.density, height: reach.height / Goldens.density)
+                .background(Color(.sRGB, red: Double(sky.r) / 255, green: Double(sky.g) / 255, blue: Double(sky.b) / 255)),
+                scale: Goldens.density
+            ))
+            rows.append(Comparison(name: "\(name) (about \(Int(side.rounded()))dp)", android: crop, ios: mine, map: nil, share: 0))
+        }
+        for (index, chunk) in stride(from: 0, to: rows.count, by: 4).map({ Array(rows[$0..<min($0 + 4, rows.count)]) }).enumerated() {
+            let sheet = VStack(alignment: .leading, spacing: 10) {
+                Text("On the phone, moving · the still frame drawn here").font(.system(size: 12, weight: .semibold))
+                ForEach(chunk, id: \.name) { ComparisonRow(comparison: $0, width: 240, measured: false) }
+            }
+            .padding(12)
+            .background(DaybreakColors.cream)
+            try Render.png(sheet, width: 2 * 248 + 24, scale: 1.5, name: "sprig-beside-phone-\(index + 1)")
+        }
+    }
 }
 
 /// One Sprig drawing in a white box with a caption, like the Android golden's frame.

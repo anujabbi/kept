@@ -9,15 +9,16 @@ import UIKit
 /// The Daybreak Sprig (spec, Sprig (Daybreak)). Size it with `.frame`. At 100pt and over it
 /// animates on one frame clock, paused when it leaves the screen, is scrolled out of view or
 /// the app goes to the background, and reacts to touch: follow, tap to hop, triple tap to tickle,
-/// drag to pet, sleep after 12 seconds untouched. With reduce motion on it does not sway, hop or wobble, but poses,
-/// blinks, petting and sleep still change.
+/// drag to pet, sleep after 12 seconds untouched. With reduce motion on it does not sway, hop or
+/// wobble, but poses, blinks, petting and sleep still change.
 ///
 /// `saturation` (0 to 1) drains the colour, as the break screen does over its countdown.
 ///
 /// `motion` is hoisted for tests; screens leave it alone.
 ///
-/// Like the Android canvas, the drawing is not cut off at the view's edges: a hop carries the
-/// sprout above the frame. Clip the parent if it must not.
+/// As on Android, the drawing is not cut off at the view's edges: a hop carries the sprout above
+/// the frame. And a touch on a live Sprig is Sprig's: a tap gesture on a view around it does not
+/// also fire, unless it is attached as a simultaneous gesture.
 public struct SprigView: View {
     /// Sprigs smaller than this (lists, rows) are drawn still and do not take touches.
     public static let sprigAnimateMin = 100.0

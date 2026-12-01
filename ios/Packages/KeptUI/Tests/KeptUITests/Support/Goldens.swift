@@ -40,11 +40,11 @@ struct Pixels {
     /// RGBA, premultiplied, row by row from the top.
     var bytes: [UInt8]
 
-    /// `image` drawn opaque over white.
-    init?(_ image: CGImage) {
+    /// `image` drawn over white, or with `clear` over nothing, keeping its alpha.
+    init?(_ image: CGImage, clear: Bool = false) {
         width = image.width
         height = image.height
-        bytes = [UInt8](repeating: 255, count: width * height * 4)
+        bytes = [UInt8](repeating: clear ? 0 : 255, count: width * height * 4)
         let drawn = bytes.withUnsafeMutableBytes { buffer -> Bool in
             guard let space = CGColorSpace(name: CGColorSpace.sRGB),
                   let context = CGContext(
@@ -62,6 +62,46 @@ struct Pixels {
         self.width = width
         self.height = height
         self.bytes = bytes
+    }
+
+    /// How far the pixel at (`x`, `y`) is from `colour`, as the largest difference in any channel.
+    func distance(_ x: Int, _ y: Int, from colour: (r: Int, g: Int, b: Int)) -> Int {
+        let i = (y * width + x) * 4
+        return max(abs(Int(bytes[i]) - colour.r), abs(Int(bytes[i + 1]) - colour.g), abs(Int(bytes[i + 2]) - colour.b))
+    }
+
+    func colour(_ x: Int, _ y: Int) -> (r: Int, g: Int, b: Int) {
+        let i = (y * width + x) * 4
+        return (Int(bytes[i]), Int(bytes[i + 1]), Int(bytes[i + 2]))
+    }
+
+    func alpha(_ x: Int, _ y: Int) -> Int { Int(bytes[(y * width + x) * 4 + 3]) }
+
+    /// Where the biggest Sprig in a screenshot is, roughly: the middle of its body and the top of
+    /// its dome, and the width of the body, all in pixels. Found from the widest run of `body`
+    /// colour in the top 60% of the picture. The straight sides of the body are 88 units apart, so
+    /// the width is at most 88 units' worth: anti-aliasing and whatever stands in front trim it.
+    func sprigBody(_ body: (r: Int, g: Int, b: Int)) -> (middle: Double, top: Int, width: Int)? {
+        var best = (length: 0, x: 0, y: 0)
+        for y in stride(from: 0, to: height * 6 / 10, by: 3) {
+            var run = 0
+            for x in 0..<width {
+                if distance(x, y, from: body) <= 3 {
+                    run += 1
+                    if run > best.length, run < width * 9 / 10 { best = (run, x - run + 1, y) }
+                } else {
+                    run = 0
+                }
+            }
+        }
+        guard best.length > 20 else { return nil }
+        var top = best.y
+        for x in stride(from: best.x + best.length / 4, to: best.x + best.length * 3 / 4, by: 2) {
+            for y in stride(from: best.y, through: max(0, best.y - best.length * 5 / 4), by: -1) where distance(x, y, from: body) <= 3 {
+                top = min(top, y)
+            }
+        }
+        return (Double(best.x) + Double(best.length) / 2, top, best.length)
     }
 
     var image: CGImage? {
@@ -107,10 +147,12 @@ struct Comparison {
 struct ComparisonRow: View {
     let comparison: Comparison
     var width = 200.0
+    /// False when the two were not compared pixel by pixel, only laid side by side.
+    var measured = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("\(comparison.name): \(String(format: "%.3f", comparison.share * 100))% of pixels apart")
+            Text(measured ? "\(comparison.name): \(String(format: "%.3f", comparison.share * 100))% of pixels apart" : comparison.name)
                 .font(.system(size: 10, weight: .semibold)).foregroundStyle(DaybreakColors.muted)
             HStack(spacing: 8) {
                 picture(comparison.android)
