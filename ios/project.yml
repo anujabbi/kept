@@ -65,6 +65,13 @@ targets:
           UIColorName: LaunchBackground
           UIImageName: LaunchIcon
         UIUserInterfaceStyle: Light
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Default
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
+        NSCameraUsageDescription: KEPT uses the camera only when you tick off a habit that asks for a photo. The photo stays on your phone.
         ITSAppUsesNonExemptEncryption: false
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
