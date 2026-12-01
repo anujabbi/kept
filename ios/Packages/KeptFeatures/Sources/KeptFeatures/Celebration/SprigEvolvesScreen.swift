@@ -174,7 +174,8 @@ struct SprigEvolvesContent: View {
                     }
                     .frame(height: grid.points(buttonsPx))
                 }
-                .padding(EdgeInsets(top: grid.snap(Double(top + 72)), leading: 28, bottom: grid.snap(Double(bottom + 28)), trailing: 28))
+                // The bars' own heights here, not cut to whole points as they are in the sums above.
+                .padding(EdgeInsets(top: grid.snap(insets.statusBars + 72), leading: 28, bottom: grid.snap(insets.navigationBars + 28), trailing: 28))
                 .frame(maxWidth: .infinity)
                 .frame(height: grid.snap(Double(total)), alignment: .top)
             }
