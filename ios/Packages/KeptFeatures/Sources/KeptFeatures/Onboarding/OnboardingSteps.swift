@@ -215,6 +215,9 @@ struct AccountStep: View {
     /// iPhone only: runs Sign in with Apple.
     var onSignInWithApple: () -> Void = {}
 
+    /// The step the progress bar shows.
+    static let step = OnboardingStep.account
+
     /// The footer, top to bottom.
     var buttons: [AccountButton] {
         if signedInAs != nil { return [.continue] }
@@ -236,7 +239,7 @@ struct AccountStep: View {
 
     var body: some View {
         StepPage(
-            header: .progress(step: OnboardingStep.account, total: OnboardingCopy.steps, onBack: onBack),
+            header: .progress(step: Self.step, total: OnboardingCopy.steps, onBack: onBack),
             title: AccountCopy.stepTitle,
             line: AccountCopy.stepLine,
             footer: {
@@ -313,6 +316,9 @@ struct HabitsStep: View {
     let onBack: () -> Void
     let onContinue: () -> Void
 
+    /// The step the progress bar shows.
+    static let step = OnboardingStep.habits
+
     /// The presets, then the habits of the person's own, top to bottom.
     var rows: [HabitsRow] {
         let custom = s.chosen.filter { t in !HabitTemplates.list.contains { $0.title == t.title } }
@@ -330,7 +336,7 @@ struct HabitsStep: View {
 
     var body: some View {
         StepPage(
-            header: .progress(step: OnboardingStep.habits, total: OnboardingCopy.steps, onBack: onBack),
+            header: .progress(step: Self.step, total: OnboardingCopy.steps, onBack: onBack),
             title: OnboardingCopy.habitsTitle,
             line: OnboardingCopy.habitsLine,
             footer: {
@@ -458,6 +464,9 @@ struct LockWindowStep: View {
     let onBack: () -> Void
     let onContinue: () -> Void
 
+    /// The step the progress bar shows.
+    static let step = OnboardingStep.lockWindow
+
     var from: WindowStepper { .from(window) }
     var due: WindowStepper { .due(window) }
 
@@ -480,7 +489,7 @@ struct LockWindowStep: View {
             // A body row is the page's width less the list's 20pt sides.
             let row = Double(geometry.size.width) - 40
             StepPage(
-                header: .progress(step: OnboardingStep.lockWindow, total: OnboardingCopy.steps, onBack: onBack),
+                header: .progress(step: Self.step, total: OnboardingCopy.steps, onBack: onBack),
                 title: OnboardingCopy.ruleTitle,
                 line: OnboardingCopy.ruleLine,
                 footer: { PrimaryButton(text: OnboardingCopy.continue, onClick: onContinue).testTag("onboarding_next") },
@@ -636,6 +645,8 @@ private struct StepperRow: View {
         .frame(minHeight: 48)
         .background(D.purplePale, in: pill)
         .clipShape(pill)
+        // Never squeezed: beside the words the stepper takes the room it needs first, as on Android.
+        .fixedSize()
         .accessibilityElement(children: .contain)
         .accessibilityValue(stepper.value)
     }
@@ -706,6 +717,9 @@ struct ShutdownStep: View {
     let onContinue: () -> Void
     let onSkip: () -> Void
 
+    /// The step the progress bar shows.
+    static let step = OnboardingStep.shutdown
+
     var from: ShutdownSlider { .from(night) }
     var until: ShutdownSlider { .until(night) }
 
@@ -717,7 +731,7 @@ struct ShutdownStep: View {
 
     var body: some View {
         StepPage(
-            header: .progress(step: OnboardingStep.shutdown, total: OnboardingCopy.steps, onBack: onBack),
+            header: .progress(step: Self.step, total: OnboardingCopy.steps, onBack: onBack),
             title: OnboardingCopy.shutdownTitle,
             line: nil,
             footer: {
@@ -821,6 +835,9 @@ struct ReadyStep: View {
         case title
     }
 
+    /// The step the progress bar shows.
+    static let step = OnboardingStep.ready
+
     /// The rules, top to bottom: the weekly one only with a weekly goal chosen (#205); otherwise
     /// the page is as before.
     static func rules(hasWeeklyGoal: Bool) -> [Rule] {
@@ -873,7 +890,7 @@ struct ReadyStep: View {
                                 .offset(y: inset + Double(ReadySprig.sprigTopDp(crestDp: crest, sprigDp: widths.sprigDp, screenDp: screen)))
                                 .padding(.trailing, Double(ReadySprig.sprigEndDp))
                                 .frame(maxWidth: .infinity, alignment: .topTrailing)
-                            PageHeaderRow(header: .progress(step: OnboardingStep.ready, total: OnboardingCopy.steps, onBack: onBack))
+                            PageHeaderRow(header: .progress(step: Self.step, total: OnboardingCopy.steps, onBack: onBack))
                                 .testTag("ready_header")
                                 .padding(.top, inset)
                             KeptText(title, style: titleStyle, color: D.ink)
