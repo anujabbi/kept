@@ -101,9 +101,11 @@ enum KotlinText {
     }
 
     /// `Character.toUpperCase(char)` for a UTF-16 unit: the one-character mapping, or the unit itself.
+    /// Where the full upper case is two characters, the one-character form is the title case if
+    /// that is a single character (Greek "ᾳ" → "ᾼ"), and otherwise there is none ("ß").
     private static func simpleUpper(_ unit: UInt16) -> UInt16 {
         guard let scalar = Unicode.Scalar(unit) else { return unit }
-        return single(scalar.properties.uppercaseMapping) ?? unit
+        return single(scalar.properties.uppercaseMapping) ?? single(scalar.properties.titlecaseMapping) ?? unit
     }
 
     /// `Character.toLowerCase(char)` for a UTF-16 unit.
