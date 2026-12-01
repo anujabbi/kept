@@ -107,16 +107,22 @@ public final class HomeViewModel {
     /// The two permission answers are asked on every emission, as Android reads them, and again by
     /// `refreshPermissions()` when the app returns to the front: asking is `async` on iPhone, so
     /// it cannot be done while the state is being put together.
+    ///
+    /// The state is also put together again every minute. `lockActive` and `pastDue` are read off
+    /// the clock, and on Android the lock's state arrives afresh each minute, which is what moves
+    /// them past the edges of the lock window while Home stays open. The iPhone store reports its
+    /// lock state only when it changes, so Home keeps the minute itself.
     public func run() async {
         let core = combineLatest(
-            deps.habits.observeToday(), deps.sprig.state(), deps.lock.observeState(), deps.prefs.settings(), deps.time.observeToday()
+            deps.habits.observeToday(), deps.sprig.state(), deps.lock.observeState(), deps.prefs.settings(), deps.time.observeToday(),
+            deps.time.ticker(60_000)
         )
         let rest = combineLatest(
             deps.sprig.unseenUnlocks(), deps.days.observeLastSeven(), deps.days.observeToday(), deps.weeklyGoals.observeThisWeek()
         )
         let time = deps.time
         for await (core, rest) in combineLatest(core, rest) {
-            let (today, sprig, lock, settings, date) = core
+            let (today, sprig, lock, settings, date, _) = core
             let (unseen, seven, todayRecord, weekly) = rest
             let permissions = await currentPermissions()
             state = HomeUiState(

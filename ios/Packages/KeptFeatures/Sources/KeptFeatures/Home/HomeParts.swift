@@ -83,9 +83,13 @@ private struct WeekDay: View {
     let date: LocalDate
     let dot: DayDot
 
+    @Environment(\.displayScale) private var displayScale
+
     var body: some View {
-        VStack(alignment: .center, spacing: 5) {
-            circle.frame(width: 30, height: 30).accessibilityIdentifier("home_day_\(dayTag(dot))")
+        // Lengths that are not whole pixels at this density go on the pixel grid, as Android puts them.
+        let grid = PixelGrid(scale: displayScale)
+        VStack(alignment: .center, spacing: grid.snap(5)) {
+            circle.frame(width: grid.snap(30), height: grid.snap(30)).accessibilityIdentifier("home_day_\(dayTag(dot))")
             KeptText(weekdayInitial(date.dayOfWeek), style: DaybreakType.smallLabel, color: D.muted, fontWeight: .semiBold, maxLines: 1)
         }
         .frame(maxWidth: .infinity)
@@ -109,6 +113,8 @@ struct WeekSection: View {
     let days: [(LocalDate, DayDot)]
     let best: Int
 
+    @Environment(\.displayScale) private var displayScale
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .bottom, spacing: 0) {
@@ -119,7 +125,7 @@ struct WeekSection: View {
                     .layoutPriority(1)
             }
             .frame(maxWidth: .infinity)
-            Spacer().frame(height: 10)
+            Spacer().frame(height: PixelGrid(scale: displayScale).snap(10))
             HStack(alignment: .top, spacing: 6) {
                 ForEach(Array(days.enumerated()), id: \.offset) { _, day in
                     WeekDay(date: day.0, dot: day.1)

@@ -135,7 +135,7 @@ extension HomeUiState {
 
     /// The line under the headline.
     var line: String {
-        let giveUp = (lock?.settings ?? Settings()).dueMinute.minuteOfDayLabel()
+        let giveUp = (lock?.settings ?? KeptData.Settings()).dueMinute.minuteOfDayLabel()
         return HomeCopy.line(
             total: day.total, done: day.done, giveUp: giveUp, pastDue: pastDue,
             breakActive: lock?.breakActiveUntil != nil, weeklyMissed: day.weeklyMissed
@@ -435,12 +435,15 @@ private struct HomePage: View {
     let width: Double
 
     @Environment(\.homeRenderScroll) private var renderScroll
+    @Environment(\.displayScale) private var displayScale
 
     var body: some View {
         let roomy = HomeLayout.forHabitCount(s.today.total) == .roomy
         let hasGoals = !s.weeklyGoals.isEmpty
+        // Lengths that are not whole pixels at this density go on the pixel grid, as Android puts them.
+        let grid = PixelGrid(scale: displayScale)
         KeptScroll {
-            VStack(alignment: .leading, spacing: roomy ? 10 : 8) {
+            VStack(alignment: .leading, spacing: grid.snap(roomy ? 10 : 8)) {
                 if !homeBanners(s).isEmpty { Banners(s: s, actions: actions) }
                 TodayHeader(s: s).padding(.horizontal, 4)
                 if s.today.total == 0 { AddFirstHabitRow(onClick: actions.onOpenHabits).testTag("home_add_first") }
@@ -449,13 +452,13 @@ private struct HomePage: View {
                 VStack(alignment: .leading, spacing: 0) {
                     WeekSection(days: s.weekDots, best: s.sprig.bestStreak)
                     // The shield button's touch area is 48pt around a 28pt visual, so 10pt of the 12pt gap is inside it.
-                    Spacer().frame(height: 2)
+                    Spacer().frame(height: grid.snap(2))
                     ShieldButton(ready: s.sprig.shieldAvailable, open: shieldOpen, onToggle: onToggleShield, cardMaxWidth: width - 2 * (pageSide + 4))
                 }
-                .padding(EdgeInsets(top: 14, leading: 4, bottom: hasGoals ? 20 : 0, trailing: 4))
+                .padding(EdgeInsets(top: grid.snap(14), leading: 4, bottom: hasGoals ? grid.snap(20) : 0, trailing: 4))
                 .accessibilityElement(children: .contain)
                 .testTag("home_week")
-                if !hasGoals { WeeklySection(goals: s.weeklyGoals, actions: actions).padding(.top, 4).padding(.bottom, 20) }
+                if !hasGoals { WeeklySection(goals: s.weeklyGoals, actions: actions).padding(.top, grid.snap(4)).padding(.bottom, grid.snap(20)) }
             }
             .padding(.horizontal, pageSide)
             .accessibilityElement(children: .contain)
@@ -479,6 +482,7 @@ private struct HomeHabitRow: View {
     let actions: HomeActions
 
     @State private var camera = false
+    @Environment(\.displayScale) private var displayScale
 
     var body: some View {
         let row = HomeHabit.of(h)
@@ -491,6 +495,8 @@ private struct HomeHabitRow: View {
             photo: row.photo,
             roomy: roomy
         )
+        // The row's whole pixels, as Android rounds its 68dp, so what follows starts where it does there.
+        .frame(minHeight: PixelGrid(scale: displayScale).snap(roomy ? 68 : 56))
         .testTag("home_habit_\(row.id)")
         .photoTick(isPresented: $camera) { path in actions.onPhoto(row.id, path) }
     }

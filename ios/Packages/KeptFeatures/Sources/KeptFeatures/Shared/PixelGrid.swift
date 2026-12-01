@@ -42,3 +42,10 @@ struct PixelGrid {
         return px(CTFontGetAscent(font)) + px(CTFontGetDescent(font) + CTFontGetLeading(font)) + (lines(text, style, width: width) - 1) * linePx
     }
 }
+
+extension PixelGrid {
+    /// A grid for lengths alone, where no text is measured.
+    init(scale: Double) {
+        self.init(scale: scale, fontScale: 1)
+    }
+}

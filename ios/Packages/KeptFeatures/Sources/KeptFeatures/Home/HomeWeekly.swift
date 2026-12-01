@@ -27,8 +27,10 @@ struct WeeklySection: View {
     let actions: HomeActions
     var lockEndedToday = false
 
+    @Environment(\.displayScale) private var displayScale
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: PixelGrid(scale: displayScale).snap(10)) {
             HStack(alignment: .bottom, spacing: 0) {
                 KeptText(WeeklyCardCopy.section, style: DaybreakType.section, color: D.ink)
                 Spacer(minLength: 0)
@@ -67,10 +69,14 @@ struct WeeklyGoalCard: View {
     let onDone: () -> Void
     let onUndo: () -> Void
 
+    @Environment(\.displayScale) private var displayScale
+
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 20, style: .circular)
-        VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
+        // Lengths that are not whole pixels at this density go on the pixel grid, as Android puts them.
+        let grid = PixelGrid(scale: displayScale)
+        VStack(alignment: .leading, spacing: grid.snap(12)) {
+            VStack(alignment: .leading, spacing: grid.snap(2)) {
                 KeptText(card.title, style: DaybreakType.rowTitle.copy(fontSize: 17, lineHeight: 22), color: D.ink, fontWeight: .extraBold)
                     .testTag("home_weekly_title_\(id)")
                 if let firstWeekLine = card.firstWeekLine {
@@ -82,7 +88,7 @@ struct WeeklyGoalCard: View {
                 HStack(alignment: .top, spacing: 6) {
                     ForEach(0..<card.segments, id: \.self) { i in
                         RoundedRectangle(cornerRadius: 5, style: .circular).fill(i < card.filled ? D.streakGold : D.line)
-                            .frame(maxWidth: .infinity).frame(height: 10)
+                            .frame(maxWidth: .infinity).frame(height: grid.snap(10))
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -106,7 +112,7 @@ struct WeeklyGoalCard: View {
             )
             .testTag("home_weekly_today_\(id)")
         }
-        .padding(EdgeInsets(top: 16, leading: 16, bottom: 14, trailing: 16))
+        .padding(EdgeInsets(top: 16, leading: 16, bottom: grid.snap(14), trailing: 16))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(D.white, in: shape)
         .overlay { shape.strokeBorder(D.rowLine, lineWidth: 2).allowsHitTesting(false) }
@@ -131,13 +137,16 @@ private func stateTag(_ state: WeeklyGoalRules.DayState) -> String {
 private struct StripDay: View {
     let day: WeeklyCardDay
 
+    @Environment(\.displayScale) private var displayScale
+
     var body: some View {
-        VStack(alignment: .center, spacing: 5) {
+        let grid = PixelGrid(scale: displayScale)
+        VStack(alignment: .center, spacing: grid.snap(5)) {
             ZStack {
                 circle
                 mark
             }
-            .frame(width: 28, height: 28)
+            .frame(width: grid.snap(28), height: grid.snap(28))
             .accessibilityIdentifier("home_weekly_day_\(stateTag(day.state))")
             KeptText(
                 day.label,
