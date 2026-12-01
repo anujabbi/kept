@@ -250,7 +250,7 @@ public struct PromisePage: View {
             }
         }
         .background(D.cream)
-        .accessibilityIdentifier("promise_page")
+        .containerIdentifier("promise_page")
         .accessibilityAction(.escape) { model.back(onClose) }
         .task(id: model.cheering) {
             guard model.cheering else { return }
@@ -366,7 +366,7 @@ private struct Sentence: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .accessibilityIdentifier("promise_sentence")
+        .containerIdentifier("promise_sentence")
     }
 }
 

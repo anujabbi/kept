@@ -21,4 +21,11 @@ extension View {
         // Added to what the views inside publish, which setting the preference would replace.
         accessibilityIdentifier(tag).transformAnchorPreference(key: TestTagBounds.self, value: .bounds) { $0[tag] = $1 }
     }
+
+    /// Publishes the view's bounds under `tag` in `TestTagBounds` and names nothing. For a
+    /// container a test measures: `testTag` on one would hand its identifier down to every element
+    /// inside it, over their own.
+    func testBounds(_ tag: String) -> some View {
+        transformAnchorPreference(key: TestTagBounds.self, value: .bounds) { $0[tag] = $1 }
+    }
 }
