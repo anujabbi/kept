@@ -1,5 +1,6 @@
 import KeptCore
 import KeptData
+import KeptUI
 import Testing
 @testable import KeptFeatures
 
@@ -110,12 +111,13 @@ struct WeeklyGoalsBehaviourTests {
         #expect(try await active().map(\.title) == ["Exercise", "Study", "Practice"])
     }
 
-    /// The delete confirm's two buttons are a dialog's text buttons, 48pt to touch, each with its
-    /// own words for VoiceOver. What the Android test measures on the drawn dialog is fixed here by
-    /// `DialogButton`; the words are the copy's.
+    /// Every tappable part of the delete confirm has words for VoiceOver and is 48pt to touch.
     @Test func theDeleteConfirmIsAccessible() {
-        #expect(WeeklyGoalCopy.delete == "Delete goal")
-        #expect(WeeklyGoalCopy.cancel == "Cancel")
-        #expect(!WeeklyGoalCopy.deleteTitle.isEmpty)
+        for (text, color) in [(WeeklyGoalCopy.cancel, DaybreakColors.ink), (WeeklyGoalCopy.delete, DaybreakColors.danger)] {
+            #expect(!text.isEmpty)
+            let size = settingsDrawnSize(DialogButton(text: text, color: color, onClick: {}))
+            #expect(size.width >= 48, "'\(text)' is \(size.width)pt wide")
+            #expect(size.height >= 48, "'\(text)' is \(size.height)pt tall")
+        }
     }
 }
