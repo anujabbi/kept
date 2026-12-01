@@ -26,7 +26,7 @@ jobs:
   packages:
     name: Package tests
     runs-on: macos-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -42,7 +42,7 @@ jobs:
 
       - name: swift test
         run: |
-          for package in KeptCore KeptData KeptUI; do
+          for package in KeptCore KeptData KeptUI KeptLock KeptNotify KeptAnalytics KeptAccount KeptFeatures; do
             echo "::group::$package"
             (cd "ios/Packages/$package" && swift test)
             echo "::endgroup::"
@@ -51,7 +51,7 @@ jobs:
   app:
     name: App build (Simulator)
     runs-on: macos-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
