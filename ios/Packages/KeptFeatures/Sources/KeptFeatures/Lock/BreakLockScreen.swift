@@ -98,9 +98,9 @@ struct BreakFrame: Equatable {
     static let bubblePadY = 10.0
 
     static func of(size: CGSize, insets: WindowInsets, fontScale: Double, displayScale: Double) -> BreakFrame {
-        let grid = PixelGrid(fontScale: fontScale, displayScale: displayScale)
-        let width = PixelGrid.whole(size.width)
-        let height = PixelGrid.whole(size.height - insets.statusBars - insets.navigationBars)
+        let grid = LockPixelGrid(fontScale: fontScale, displayScale: displayScale)
+        let width = LockPixelGrid.whole(size.width)
+        let height = LockPixelGrid.whole(size.height - insets.statusBars - insets.navigationBars)
         let column = Double(BreakSprig.textWidthDp)
         let headline = fitLongestWord(text: BreakCopy.headline, style: headlineBase, width: column, fontScale: fontScale)
         let textHeight = grid.dp(grid.textPx(BreakCopy.headline, headline, width: column))

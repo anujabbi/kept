@@ -30,7 +30,7 @@ struct WeeklyChip: View {
     }
 
     /// The chip's height in pixels, as Android measures it.
-    nonisolated static func heightPx(_ grid: PixelGrid) -> Int {
+    nonisolated static func heightPx(_ grid: LockPixelGrid) -> Int {
         let icon = grid.px(FontScaling.points(sp: 13, fontScale: grid.fontScale))
         return max(grid.px(30), max(icon, grid.textPx(WeeklyLockCopy.chip, style, width: nil)) + 2 * grid.px(4))
     }

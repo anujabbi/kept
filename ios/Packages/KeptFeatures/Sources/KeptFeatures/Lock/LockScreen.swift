@@ -184,12 +184,12 @@ struct LockFrame: Equatable {
 
     static func of(face: LockFace, width: Double, inset: Double, fontScale: Double, displayScale: Double) -> LockFrame {
         // Like compact Home, the column and Sprig widths come from the real screen width.
-        let widths = HomeSprig.compactWidths(PixelGrid.whole(width))
+        let widths = HomeSprig.compactWidths(LockPixelGrid.whole(width))
         let showSprig = !face.weekly || LockSprig.weeklyShowsSprig(fontScale)
         let textWidth = showSprig ? Double(widths.textDp) : width - Double(HomeSprig.textSideDp) * 2
         let base = face.weekly ? LockFace.weeklyHeadlineStyle : LockFace.headlineStyle
         let fitted = fitLongestWord(text: face.shownHeadline, style: base, width: textWidth, fontScale: fontScale)
-        let grid = PixelGrid(fontScale: fontScale, displayScale: displayScale)
+        let grid = LockPixelGrid(fontScale: fontScale, displayScale: displayScale)
         var heightPx = grid.textPx(face.shownHeadline, fitted, width: textWidth)
             + grid.px(face.weekly ? 10 : 8)
             + grid.textPx(face.line, LockFace.lineStyle, width: textWidth)
@@ -214,7 +214,7 @@ struct LockFrame: Equatable {
 /// Sizes as Android works them out: in whole pixels, and cut to whole points where the layout
 /// rules count in them. On an iPhone, with 2 or 3 pixels to the point, a length in whole points is
 /// already on the grid.
-struct PixelGrid {
+struct LockPixelGrid {
     var fontScale: Double
     var displayScale: Double
 

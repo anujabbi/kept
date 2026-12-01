@@ -255,7 +255,7 @@ struct LockGeometry {
         return Box(left: right - Double(frame.sprigDp), top: frame.sprigTop, right: right, bottom: frame.sprigTop + Double(frame.sprigDp))
     }
 
-    private var grid: PixelGrid { PixelGrid(fontScale: fontScale, displayScale: Shot.scale) }
+    private var grid: LockPixelGrid { LockPixelGrid(fontScale: fontScale, displayScale: Shot.scale) }
 
     /// The chip over the weekly headline, or nil on the other faces.
     var chip: Box? {

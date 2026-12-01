@@ -56,7 +56,7 @@ struct BreakHeights {
 
     init(_ state: LockUi, secondsLeft: Int, size: CGSize, fontScale: Double) throws {
         let face = BreakFace.of(state: state, secondsLeft: secondsLeft)
-        let compact = BreakSprig.compact(PixelGrid.whole(size.height))
+        let compact = BreakSprig.compact(LockPixelGrid.whole(size.height))
         costs = try naturalHeight("break_costs", width: size.width, fontScale: fontScale) { BreakCostsList(costs: face.costs, compact: compact) }
         clock = try naturalHeight("break_clock", width: size.width, fontScale: fontScale) { BreakCountdownClock(face: face, width: size.width - 48, compact: compact) }
         footer = try naturalHeight("break_footer", width: size.width, fontScale: fontScale) {
