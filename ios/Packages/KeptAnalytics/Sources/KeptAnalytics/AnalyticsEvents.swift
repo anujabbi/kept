@@ -155,6 +155,9 @@ public enum AnalyticsValues {
     public enum Reason {
         public static let gapScreenOn = "gap_screen_on"
         public static let gapLockedAppUsed = "gap_locked_app_used"
+        /// iPhone only: Screen Time access was switched off while the lock was due. It is the one
+        /// gap iOS can have, and Android has no value for it.
+        public static let permissionMissing = "permission_missing"
     }
 
     /// `kind`: the three rungs of the reminder ladder.

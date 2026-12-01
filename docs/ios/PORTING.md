@@ -105,6 +105,9 @@ with the Kotlin name in lowerCamelCase (`` `form thresholds` `` → `formThresho
 assertion is carried over; none is weakened to make a test pass. A test that cannot be ported
 (it tests an Android API) is listed in the report with the reason, not silently dropped.
 
+A regex ported from Kotlin: Swift's `\b` follows Unicode word breaking by default, so `\bcapture` does
+not match in `analytics.capture(`. Add `.wordBoundaryKind(.simple)` to get Kotlin's behaviour.
+
 ## Working rules for a session porting one piece
 
 - Work only inside the worktree and the folders named in your brief. Never touch
