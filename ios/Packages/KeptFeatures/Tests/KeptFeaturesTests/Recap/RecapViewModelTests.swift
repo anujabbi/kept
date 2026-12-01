@@ -75,6 +75,36 @@ struct RecapViewModelTests {
         #expect(vm.state.date == LocalDate(2026, 11, 21))
     }
 
+    /// The page inside the reference phone's bars (a 52pt status bar, a 24pt gesture bar), laid
+    /// over the capture of the same day: kept at 14, the day Sprig became Thicket. The phone's own
+    /// status bar and gesture pill, and Sprig caught mid-cheer, are what is left.
+    @Test func onTheReferencePhone() throws {
+        let capture = try #require(Goldens.shot("recap_kept"), "missing docs/ios/phase0/shots/recap_kept.png")
+        let ui = RecapUi(
+            record: DayRecordEntity(
+                date: "2026-11-30", habitsDone: 2, habitsTotal: 2, countedForStreak: true, formId: SprigForm.thicket.id, streakEnd: 14, finalized: true
+            ),
+            date: LocalDate(2026, 11, 30)
+        )
+        let recorder = RecapMetricsRecorder()
+        try Shot.page("recap_on_phone", width: Double(capture.width) / Goldens.density, height: Double(capture.height) / Goldens.density) {
+            RecapContent(s: ui, onClose: {})
+                .environment(\.windowInsets, WindowInsets(statusBars: 52, navigationBars: 24))
+                .environment(\.recapMetrics, recorder)
+        }
+        let metrics = try #require(recorder.last)
+        #expect(metrics.crest == 52 + 352)
+        #expect(metrics.scrollRange <= 0.5)
+        guard let mine = PageGolden.load(Render.directory.appendingPathComponent("recap_on_phone.png")), let ours = GoldenPixels(mine),
+              let theirs = GoldenPixels(capture), let difference = ours.difference(from: theirs) else {
+            Issue.record("the render is not the capture's size")
+            return
+        }
+        if let map = difference.map.image { PageGolden.write(map, Render.directory.appendingPathComponent("recap_on_phone_diff.png")) }
+        print("phone recap_kept: \(String(format: "%.3f", difference.share * 100))% of pixels apart")
+        #expect(difference.share < 0.04)
+    }
+
     /// The kept-day moment 1.5s in, for a person to look at: petals in the air, the bar part grown.
     @Test func aFrameOfTheMoment() throws {
         let screen = try PageGolden.size("recap_kept_font1.0")
