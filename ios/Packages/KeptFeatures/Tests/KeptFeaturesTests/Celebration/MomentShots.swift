@@ -74,3 +74,23 @@ struct EvolveRender {
         )
     }
 }
+
+/// No headline splits inside a word, at font 1.0, 1.3 and 2.0, for every form: each word is no
+/// wider than the headline's column in the size it is drawn at, and the drawn headline keeps to
+/// that column. The Android check also covers the "Promise kept" headline, which is KeptUI's.
+@MainActor
+func assertEvolveHeadlinesKeepWordsWhole(screen: Screen, sourceLocation: SourceLocation = #_sourceLocation) throws {
+    let column = Double(Int(screen.widthPoints) - 56)
+    for f in [1.0, 1.3, 2.0] {
+        for form in evolvedForms {
+            let headline = EvolveCopy.headline(form)
+            let style = evolveHeadlineStyle(headline, width: column, fontScale: f)
+            for word in headline.split(separator: " ") {
+                let width = style.width(text: String(word), fontScale: f)
+                #expect(width <= column, "evolve \(form) at font \(f): \"\(word)\" is \(width)pt in \(column)pt", sourceLocation: sourceLocation)
+            }
+            let tags = Tags.layout(fontScale: f, screen: screen) { SprigEvolvesContent(form: form, daysKept: reachedAt(form), onShare: {}, onCarryOn: {}) }
+            #expect(try tags.frame("evolve_headline", sourceLocation: sourceLocation).width <= column + 0.5, "evolve \(form) at font \(f)", sourceLocation: sourceLocation)
+        }
+    }
+}

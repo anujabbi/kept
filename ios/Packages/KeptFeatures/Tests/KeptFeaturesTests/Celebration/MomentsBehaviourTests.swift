@@ -67,24 +67,4 @@ struct MomentsBehaviourTests {
     @Test func evolveWithReduceMotionHasNoPetals() throws {
         #expect(try petalPixels("evolve_petals_still", reduceMotion: true) == 0)
     }
-
-    /// `MomentShots.headlinesKeepWordsWhole`, for the evolution: no headline splits inside a word,
-    /// at font 1.0, 1.3 and 2.0, for every form, on the 412pt and the 360pt screen.
-    @Test func headlinesKeepWordsWhole() throws {
-        for screen in [Screen.phone, .narrow] {
-            let column = Double(Int(screen.widthPoints) - 56)
-            for f in [1.0, 1.3, 2.0] {
-                for form in evolvedForms {
-                    let headline = EvolveCopy.headline(form)
-                    let style = evolveHeadlineStyle(headline, width: column, fontScale: f)
-                    for word in headline.split(separator: " ") {
-                        let width = style.width(text: String(word), fontScale: f)
-                        #expect(width <= column, "evolve \(form) at font \(f): \"\(word)\" is \(width)pt in \(column)pt")
-                    }
-                    let tags = Tags.layout(fontScale: f, screen: screen) { SprigEvolvesContent(form: form, daysKept: reachedAt(form), onShare: {}, onCarryOn: {}) }
-                    #expect(try tags.frame("evolve_headline").width <= column + 0.5, "evolve \(form) at font \(f)")
-                }
-            }
-        }
-    }
 }

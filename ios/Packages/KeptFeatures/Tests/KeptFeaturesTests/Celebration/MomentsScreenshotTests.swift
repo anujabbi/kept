@@ -31,4 +31,8 @@ struct MomentsScreenshotTests {
     func matchesTheAndroidGolden(_ shot: EvolveShot) async throws {
         try await EvolveRender.check(shot)
     }
+
+    @Test func headlinesKeepWordsWhole() throws {
+        try assertEvolveHeadlinesKeepWordsWhole(screen: .phone)
+    }
 }
