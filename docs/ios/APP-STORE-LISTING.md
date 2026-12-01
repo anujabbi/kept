@@ -1,0 +1,153 @@
+# App Store listing: draft for the owner to approve
+
+Status: **draft, not approved, not submitted.** Adapted on 2026-12-01 from
+`docs/growth/PLAY-LISTING.md` (the 2.2 text), with every line that describes how the lock works
+rewritten for what the iPhone app does. Nothing here is live: the App Store Connect record does
+not exist yet (prerequisite 16). Re-check each claim against the build before pasting.
+
+## Name (max 30)
+
+KEPT: Keep Every Promise Today
+
+On the Home Screen the app is called **KEPT**.
+
+## Subtitle (max 30)
+
+Habits first. Phone after.
+
+## Promotional text (max 170, can change without review)
+
+Your apps stay locked until today's habits are done. Weekly goals, night lockdown, and Sprig, a
+small companion that grows with every promise you keep.
+
+## Description (max 4000)
+
+Willpower loses to an infinite feed. KEPT changes the deal: your phone stays locked until you keep
+the promises you made to yourself today. Habits first. Phone after.
+
+HOW IT WORKS
+• Make up to ten daily promises to yourself: read, work out, study, practise guitar, whatever
+  matters to you. Each one is a sentence, like "I will exercise for 30 minutes, 4 days a week."
+  Pick from the lists or write your own.
+• Choose when the lock runs. From then until your habits are done, your apps are locked, except
+  the few exceptions you choose. Phone calls always work.
+• Open a locked app and KEPT's screen stands in front of it. Tap through to KEPT and tick your
+  habits off. A habit can ask for a photo check-in when you want to be honest with yourself; KEPT
+  never uploads the photo.
+• Finish them all and your apps open. Not done by the give-up time you set? Apps open and the day
+  is missed.
+
+WEEKLY GOALS, FOR WHAT ISN'T DAILY
+• Any habit can be every day or some days a week, from one to six, with an amount per session.
+  Up to three more can be weekly, on top of the ten daily ones.
+• Change your mind in Settings → Your promises, one list for all of them: switch a habit
+  between every day and weekly, and this week's progress comes along.
+• The week runs Sunday to Saturday. Log a session on any day; a card on Home shows the week.
+• Your phone locks for a weekly goal only on the day you can no longer skip. Log that day's
+  session and your apps open.
+• Miss a day you couldn't skip and the streak breaks, unless your weekly shield covers it.
+
+NIGHT LOCKDOWN
+• Turn on night lockdown and your apps lock overnight, between the times you set (one to
+  twelve hours).
+• It is off until you turn it on, at setup or in Settings.
+
+SPRIG GROWS WITH YOU
+• Sprig, your little companion, lives on Home. Tap it, pet it, and watch the sky brighten with
+  every habit you tick.
+• Keep your promise and Sprig celebrates with you. Keep your streak and Sprig grows through
+  seven forms, from Sprig to Celestial at day 100. Every form you reach stays in your collection,
+  ready to share.
+• Each night KEPT closes the day, and a recap shows how it went: kept, saved by your shield,
+  slipped, or written off.
+• One shield a week saves your streak on a missed day.
+
+REAL LIFE HAPPENS
+• Need your phone? Break the lock: a 60-second wait, then your apps open for 15, 30 or 60
+  minutes (your choice in Settings).
+• It costs something. Sprig wilts until tomorrow, and you get three breaks in any seven days.
+  A fourth writes the day off, and the shield can't save it.
+
+BUILT FOR YOU, NOT FOR SOMEONE WATCHING YOU
+• No account needed, and no ads. Sign in with Apple or Google only if you want to.
+• KEPT never uploads your habits, photos or streak; they live on your phone.
+• Anonymous usage data helps improve KEPT; turn it off any time in Settings.
+• Not a parental-control app. You set it up for yourself.
+
+SCREEN TIME ACCESS, EXPLAINED
+KEPT uses Apple's Screen Time to lock your apps. You approve it once, for yourself. KEPT cannot
+see which apps you have or what you do in them; Apple shows it only the exceptions you pick.
+
+Privacy policy: https://anujabbi.github.io/kept-site/privacy-policy.html
+
+## Keywords (max 100, comma separated, no spaces needed)
+
+habit,tracker,app lock,screen time,focus,streak,routine,block apps,discipline,self control,goals
+
+## Other fields
+
+- **Category:** Productivity. Secondary: Health & Fitness.
+- **Age rating:** the same audience as Play (13+). In App Store Connect's questionnaire every
+  content answer is "None"; that yields 4+, and 13+ can be set by choosing the higher minimum.
+  Owner to confirm which to show.
+- **Price:** free. No in-app purchases.
+- **Sign-in required:** no. Review can use the app without an account.
+- **Version:** 1.0 (owner decision, 2026-12-01).
+
+## App privacy answers (the "nutrition label")
+
+| Data | Collected | Linked to the user | Used for tracking | Purpose |
+|---|---|---|---|---|
+| Name, email address | Only if the user signs in | Yes | No | App functionality (the account) |
+| Product interaction | Yes, unless switched off in Settings | No | No | Analytics |
+| Crash data | Yes, unless switched off in Settings | No | No | Analytics |
+| Photos (photo check-ins) | **Not collected**: they never leave the phone | | | |
+| Habits, streak, lock times, which apps are excepted | **Not collected** | | | |
+
+No data is used to track the user, and none is shared with third parties for advertising.
+
+## Notes for App Review
+
+KEPT is a self-control app. A person sets it up for themself to keep their own apps locked until
+their daily habits are ticked off. It is not parental control and manages no other person's
+device.
+
+**Why it uses Family Controls.** The lock is the product. KEPT requests
+`AuthorizationCenter.requestAuthorization(for: .individual)`, so the person approves it for their
+own device with Face ID or their passcode. It then uses:
+- **ManagedSettings** to shield all app categories except the exceptions the person picked, while
+  the lock holds, and to clear the shields the moment the habits are done.
+- **DeviceActivity** (a monitor extension) to start and end the lock at the times the person set,
+  with the app closed.
+- **FamilyActivityPicker** for the person to choose their exceptions. KEPT stores only the opaque
+  tokens the picker returns and never learns which apps they are.
+- A **shield configuration** and **shield action** extension to show KEPT's own message on the
+  shield and a button that leads back to KEPT.
+
+**How to see it work.**
+1. Open KEPT. Go through setup: pick a habit, keep the suggested lock window or set "Lock apps
+   from" to a time already past, and allow Screen Time access when asked.
+2. Leave KEPT and open any other app. Apple's shield appears with KEPT's text.
+3. Tap "Open KEPT", then the notification, and tick the habit. The shields lift at once.
+4. To see the escape hatch instead: on KEPT's locked screen choose "Break the lock" and wait 60
+   seconds.
+
+**Account.** Signing in is optional and only gives the account a name and email. Settings →
+Account → Delete account removes it. No demo account is needed.
+
+**Notifications** are reminders about today's habits and the nightly recap. No remote push.
+
+## Do not claim on iPhone
+
+- "Messages, maps, camera, clock, contacts and settings always work." Android exempts those by
+  name. On iPhone only what Apple never shields (Phone, Settings) is guaranteed; anything else is
+  open only if the person adds it as an exception.
+- "Tick habits right on the lock screen." The lock screen is Apple's shield; ticking happens in
+  KEPT, one tap away.
+- "Open the app you were heading to." iPhone cannot launch it for you.
+- A permanent lock notification, or "restarts itself if the system stops it". iPhone needs neither.
+
+## Screenshots (to make when the screens are final)
+
+iPhone 6.9" (1320 × 2868) and 6.5" (1284 × 2778), the same eight scenes and captions as Play, with
+scene 2 retitled "Your apps wait behind KEPT's screen" and showing the shield.
