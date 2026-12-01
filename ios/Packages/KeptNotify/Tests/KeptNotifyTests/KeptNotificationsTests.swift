@@ -117,6 +117,9 @@ struct KeptNotificationsTests {
         // Asked for again from the shield, it is one notification, not two.
         await notifications.openKept()
         #expect(center.delivered.count == 2)
+        // KEPT is opened another way: it leads nowhere now.
+        await notifications.clearOpenKept()
+        #expect(center.delivered.map(\.request.identifier) == ["kept.day_done"])
     }
 
     @Test func oneMustDoNotificationPerGoal() async throws {

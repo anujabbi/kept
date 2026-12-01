@@ -336,6 +336,11 @@ public struct KeptNotifications: Sendable {
         await post(Self.openKeptRequest())
     }
 
+    /// Takes "Tap to open KEPT" down: once KEPT is open, or the lock has lifted, it leads nowhere.
+    public func clearOpenKept() async {
+        await center.removeDelivered([Self.idOpenKept])
+    }
+
     /// Silent: it answers a tap the person has just made.
     public static func openKeptRequest() -> NotificationRequest {
         NotificationRequest(
