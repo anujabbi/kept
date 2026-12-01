@@ -127,6 +127,15 @@ public final class BreakTimer {
         setIntro(false)
     }
 
+    /// The screen is closing with the break page still on it: nothing of this break is kept for
+    /// the next showing, while the page itself stays as it is until the screen is gone. Android
+    /// gets the same from finishing the activity, which throws its saved state away.
+    public func forget() {
+        saved.setInteger(nil, Key.startedAt)
+        saved.setInteger(nil, Key.startedWall)
+        saved.setInteger(nil, Key.introPlayed)
+    }
+
     public func markIntroPlayed() { setIntro(true) }
 
     /// Whole seconds the screen has been open.

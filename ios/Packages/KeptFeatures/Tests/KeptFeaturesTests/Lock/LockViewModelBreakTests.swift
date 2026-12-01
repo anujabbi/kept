@@ -111,8 +111,8 @@ struct LockViewModelBreakTests {
         vm.startBreak()
         await waitSeconds(20)
         vm.onClosed()
-        #expect(!vm.breakTimer.breaking)
-        #expect(!viewModel(saved).breakTimer.breaking)
+        #expect(vm.breakTimer.breaking, "the page stays until the screen is gone")
+        #expect(!viewModel(saved).breakTimer.breaking, "the next showing starts on the lock screen")
         #expect(analytics.count("lock_break_cancelled") == 0)
     }
 }

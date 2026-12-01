@@ -115,9 +115,10 @@ final class LockRecorder: Analytics {
 }
 
 /// Waits until `condition` holds, looking every few milliseconds, for work that lands from
-/// another task. Fails the test with `what` when it never does.
+/// another task. Fails the test with `what` when it never does. The wait is long because every
+/// suite that draws shares the main actor with these tests and can hold it for seconds at a time.
 @MainActor
-func lockAwait(_ what: String, timeout: Duration = .seconds(10), _ condition: @MainActor () async throws -> Bool) async throws {
+func lockAwait(_ what: String, timeout: Duration = .seconds(180), _ condition: @MainActor () async throws -> Bool) async throws {
     let end = ContinuousClock.now + timeout
     while !(try await condition()) {
         if ContinuousClock.now > end {

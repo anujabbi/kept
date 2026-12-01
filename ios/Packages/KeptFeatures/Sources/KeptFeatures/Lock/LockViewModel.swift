@@ -329,13 +329,22 @@ public final class LockViewModel {
 
     /// "Unlock for {minutes} min". `seconds_waited` is how long the break screen was held open before
     /// the unlock was confirmed: the countdown only unlocks the button after a minute, so this says
-    /// how much longer than that the user sat with it (issue #10). The shields are brought in line
-    /// before `then`, so the apps are open by the time the screen closes.
+    /// how much longer than that the user sat with it (issue #10).
+    ///
+    /// The shields are brought in line before `then`, so the apps are open by the time the screen
+    /// closes; and the page keeps the state it was confirmed on, so what the break does to Sprig
+    /// and to the lock does not show on a page that is on its way out.
     public func breakLock(_ then: @escaping () -> Void) {
         let waited = breakTimer.secondsWaited()
         let deps = deps
+        held = shown(state)
         Task {
-            do { _ = try await deps.lock.breakLock() } catch { return }
+            do {
+                _ = try await deps.lock.breakLock()
+            } catch {
+                held = nil
+                return
+            }
             deps.analytics.capture(event: AnalyticsEvents.lockBroken, properties: [AnalyticsProperties.secondsWaited: waited])
             await deps.stateChanged()
             then()
@@ -344,12 +353,29 @@ public final class LockViewModel {
 
     /// The Locked screen is closing. Android throws the screen's saved state away with the
     /// activity; the break's start is kept on disk here, so it is dropped by hand: a break belongs
-    /// to the showing it was started on, and no event says the user cancelled it.
-    public func onClosed() {
-        held = nil
-        breakTimer.cancel()
-        moment = false
-        finishing = false
+    /// to the showing it was started on, and no event says the user cancelled it. What is on
+    /// screen stays until the screen is gone.
+    public func onClosed() { breakTimer.forget() }
+
+    /// Which of its three surfaces the Locked screen shows.
+    var surface: LockedSurface {
+        LockedSurface.of(breaking: breakTimer.breaking, momentUp: moment, finishing: finishing, open: shown(state).open)
+    }
+}
+
+/// The three surfaces of the Locked screen, and which one is up. On Android this is the `if` at
+/// the heart of `LockActivity`.
+enum LockedSurface: Equatable {
+    case lock
+    case breakPage
+    case moment
+
+    /// The break page covers everything while it is open. A day finished here in time plays
+    /// "Promise kept" first (`momentUp`), and the moment already stands in while the last tick is
+    /// on its way (`finishing`), but only once the screen would otherwise turn gold (`open`).
+    static func of(breaking: Bool, momentUp: Bool, finishing: Bool, open: Bool) -> LockedSurface {
+        if breaking { return .breakPage }
+        return (momentUp || finishing) && open ? .moment : .lock
     }
 }
 
