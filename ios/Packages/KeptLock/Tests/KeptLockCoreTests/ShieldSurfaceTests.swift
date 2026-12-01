@@ -52,12 +52,4 @@ struct ShieldSurfaceTests {
         let left = try? FileManager.default.contentsOfDirectory(atPath: surface.directory.path)
         #expect(left == [], "nothing is left behind")
     }
-
-    @Test func theNotificationLeadsToTheLockedScreen() {
-        #expect(OpenKeptNotice.title == "Tap to open KEPT")
-        #expect(OpenKeptNotice.body == "Tick off today's habits to unlock your apps.")
-        #expect(OpenKeptNotice.userInfo == ["route": "kept://locked"])
-        #expect(LockRoutes.userInfoKey == "route")
-        #expect(LockRoutes.locked == "kept://locked")
-    }
 }

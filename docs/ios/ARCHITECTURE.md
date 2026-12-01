@@ -13,7 +13,7 @@ Read with `PORTING.md` (naming rules) and `DECISIONS-IOS.md` (why things differ 
 | `KeptAccount` | KeptCore | `AccountRepository` protocol, states, `NoAccount`; `KeptAccountSupabase` is the real one (app only). |
 | `KeptFeatures` | KeptCore, KeptData, KeptUI, KeptAnalytics, KeptAccount | Every screen and view model, and the navigation shell. |
 | `KeptLock` | KeptCore, KeptData | Screen Time, in three products: `KeptLockCore` (the decision, schedules, the enforcer, the App Group files the shield reads; builds and tests on a Mac; app and all extensions), `KeptLock` (Apple's frameworks: authorization, the settings store, the exceptions blob; app and monitor), `KeptLockUI` (the exceptions picker and rows, the shield icon writer; app only). |
-| `KeptNotify` | KeptCore, KeptData | Local notifications: reminders, recap, must-do, day complete, routes. |
+| `KeptNotify` | KeptCore, KeptData, KeptAnalytics | Local notifications: reminders, recap, must-do, day complete, routes. |
 
 The app target (`ios/App`) is the composition root: it builds the real services, adapts them to
 the seams, and shows `KeptFeatures`' root view. The three extensions (`ios/Monitor`,

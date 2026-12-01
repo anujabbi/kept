@@ -2,6 +2,7 @@ import DeviceActivity
 import KeptData
 import KeptLock
 import KeptLockCore
+import KeptNotify
 
 /// Woken by Screen Time when one of KEPT's schedules starts or ends (`LockSchedules`), with the
 /// app closed: the lock window opening and closing, night lockdown, the end of a break, midnight.
@@ -30,20 +31,28 @@ final class DeviceActivityMonitorExtension: DeviceActivityMonitor {
     }
 }
 
-/// The places the notifications package (KeptNotify) plugs into. All do nothing until it is
-/// connected. Whatever replaces them runs while the callback's thread is blocked, so it must not
-/// need the main actor, and it must be light: the process has about 6 MB.
+/// What the monitor posts, through KeptNotify. Each of these runs while the callback's thread is
+/// blocked, so none may need the main actor, and each must be light: the process has about 6 MB.
 enum MonitorNotifications {
-    /// Shows the recap notification after the midnight rollover closed a day
-    /// (`RolloverRunner.runPending` calls it). Replace with KeptNotify's notifier.
-    static let recapNotifier: any RecapNotifier = NoRecap()
+    /// The recap, after the midnight rollover closed a day (`RolloverRunner.runPending` calls it).
+    static let recapNotifier: any RecapNotifier = KeptNotifications()
 
-    /// Posts and takes down the weekly goals' must-do notices for the state in `graph`
-    /// (`MustDoNotice.decide`), as Android's lock service does on its tick. Called at the end of
-    /// every wake-up, so at the lock start among others. Replace with KeptNotify's.
-    static let postMustDoNotices: MonitorSession.MustDoNotices = { _ in }
+    /// At the end of every wake-up, so at the lock start among others: the weekly goals' must-do
+    /// notices for the state in `graph` (as Android's lock service does on its tick), then the
+    /// reminder ladder for today and tomorrow, so reminders keep coming and carry the real streak
+    /// even if KEPT is never opened.
+    static let postMustDoNotices: MonitorSession.MustDoNotices = { graph in
+        let notifications = KeptNotifications()
+        if let state = try? await graph.lock.currentState() {
+            try? await MustDoNotifier(prefs: graph.prefs, notifications: notifications)
+                .check(state: state, localTime: graph.time.localTime())
+        }
+        await ReminderScheduler(habits: graph.habits, prefs: graph.prefs, notifications: notifications, time: graph.time)
+            .rescheduleAll()
+    }
 
-    /// Called with the reason after a protection gap is stored (Screen Time access was off while
-    /// the daily lock was due): the place for Android's "The lock stopped" notification.
-    static let protectionLost: @Sendable (_ reason: String) async -> Void = { _ in }
+    /// "The lock stopped": Screen Time access was off while the daily lock was due.
+    static let protectionLost: @Sendable (_ reason: String) async -> Void = { reason in
+        await KeptNotifications().protectionLost(reason)
+    }
 }
