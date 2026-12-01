@@ -155,7 +155,7 @@ struct TextParagraph: Equatable, Sendable {
         var lastBaseline = 0.0
     }
 
-    private var size: Double { style.fontSize * fontScale }
+    private var size: Double { style.scaledFontSize(fontScale: fontScale) }
     private var tracking: Double { style.tracking(fontScale: fontScale) }
 
     /// The text for CoreText. `color` paints every span that sets no colour of its own.
@@ -181,7 +181,7 @@ struct TextParagraph: Equatable, Sendable {
         let font = style.ctFont(fontScale: fontScale)
         let ascent = CTFontGetAscent(font)
         let descent = CTFontGetDescent(font) + CTFontGetLeading(font)
-        let lineHeight = style.lineHeight * fontScale
+        let lineHeight = style.scaledLineHeight(fontScale: fontScale)
         let limit = max(1, maxLines ?? Int.max)
         let wraps = softWrap && width != nil
         let wrapWidth = max(width ?? 0, 1)

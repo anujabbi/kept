@@ -113,18 +113,26 @@ public struct KeptTextStyle: Equatable, Sendable {
     /// The bundled cut this style draws with.
     public var cut: KeptFont { fontFamily.cut(fontWeight) }
 
+    /// The font size in points at a font scale (`FontScaling`: not simply size × scale).
+    public func scaledFontSize(fontScale: Double = 1) -> Double { FontScaling.points(sp: fontSize, fontScale: fontScale) }
+
+    /// The line height in points at a font scale: it keeps its proportion to the font size, as on Android.
+    public func scaledLineHeight(fontScale: Double = 1) -> Double {
+        fontSize > 0 ? lineHeight / fontSize * scaledFontSize(fontScale: fontScale) : lineHeight * fontScale
+    }
+
     /// The space added after each character, in points.
     public func tracking(fontScale: Double = 1) -> Double {
         switch letterSpacing {
-        case .em(let em): em * fontSize * fontScale
-        case .sp(let sp): sp * fontScale
+        case .em(let em): em * scaledFontSize(fontScale: fontScale)
+        case .sp(let sp): FontScaling.points(sp: sp, fontScale: fontScale)
         }
     }
 
     /// The font at this style's size, with its features (tabular figures for `"tnum"`) switched on.
     /// Its line metrics are the font's own; `keptTextStyle(_:)` is what sets the line height.
     public func ctFont(fontScale: Double = 1) -> CTFont {
-        KeptFontMetrics.withFeatures(cut.ctFont(size: fontSize * fontScale), featureTags)
+        KeptFontMetrics.withFeatures(cut.ctFont(size: scaledFontSize(fontScale: fontScale)), featureTags)
     }
 
     public func font(fontScale: Double = 1) -> Font { Font(ctFont(fontScale: fontScale)) }
@@ -142,9 +150,50 @@ public struct KeptTextStyle: Equatable, Sendable {
 }
 
 extension EnvironmentValues {
-    /// Android's font scale: every sp value (font size, line height, sp letter spacing) is
-    /// multiplied by it. 1 unless the app or a test sets it.
+    /// Android's font scale, the "Font size" setting: 1 unless the app or a test sets it. Sizes
+    /// grow with it as they do on Android (`FontScaling`).
     @Entry public var keptFontScale: Double = 1
+}
+
+/// How Android turns an sp size into dp at a font scale. Since Android 14 that is not a plain
+/// multiplication above scale 1: small text grows by the full scale and large text by less, so a
+/// 16sp title is 28dp at scale 2 and a 40sp headline 47dp. The tables are Android's own
+/// (`FontScaleConverterFactory`); a scale between two tables is interpolated, and a scale under
+/// 1.03 or over 2 is linear.
+public enum FontScaling {
+    /// The size in points of `sp` at `fontScale`.
+    public static func points(sp: Double, fontScale: Double) -> Double {
+        guard fontScale >= 1.03, let table = table(fontScale) else { return sp * fontScale }
+        let size = abs(sp)
+        let sign: Double = sp < 0 ? -1 : 1
+        if let exact = fromSp.firstIndex(of: size) { return sign * table[exact] }
+        guard let upper = fromSp.firstIndex(where: { $0 > size }) else {
+            // Past the table: the last pair's factor, which is 1.
+            return sp * (table[table.count - 1] / fromSp[fromSp.count - 1])
+        }
+        let (startSp, startDp) = upper == 0 ? (0, 0) : (fromSp[upper - 1], table[upper - 1])
+        let t = (size - startSp) / (fromSp[upper] - startSp)
+        return sign * (startDp + (table[upper] - startDp) * t)
+    }
+
+    private static let fromSp: [Double] = [8, 10, 12, 14, 18, 20, 24, 30, 100]
+    private static let tables: [(scale: Double, toDp: [Double])] = [
+        (1.15, [9.2, 11.5, 13.8, 16.4, 19.8, 21.8, 25.2, 30, 100]),
+        (1.3, [10.4, 13, 15.6, 18.8, 21.6, 23.6, 26.4, 30, 100]),
+        (1.5, [12, 15, 18, 22, 24, 26, 28, 30, 100]),
+        (1.8, [14.4, 18, 21.6, 24.4, 27.6, 30.8, 32.8, 34.8, 100]),
+        (2, [16, 20, 24, 26, 30, 34, 36, 38, 100]),
+    ]
+
+    /// The sp → dp table for a scale: one of Android's, or the blend of the two around it. Nil
+    /// outside the tables, where the scale is applied linearly.
+    private static func table(_ fontScale: Double) -> [Double]? {
+        if let exact = tables.first(where: { abs($0.scale - fontScale) < 0.005 }) { return exact.toDp }
+        guard let upper = tables.firstIndex(where: { $0.scale > fontScale }), upper > 0 else { return nil }
+        let low = tables[upper - 1], high = tables[upper]
+        let t = (fontScale - low.scale) / (high.scale - low.scale)
+        return zip(low.toDp, high.toDp).map { $0 + ($1 - $0) * t }
+    }
 }
 
 extension View {
@@ -194,8 +243,8 @@ struct TextLayoutPlan {
     var bottom: Double = 0
 
     init(_ style: KeptTextStyle, fontScale: Double, engine: LineHeightEngine) {
-        let size = style.fontSize * fontScale
-        let lineHeight = style.lineHeight * fontScale
+        let size = style.scaledFontSize(fontScale: fontScale)
+        let lineHeight = style.scaledLineHeight(fontScale: fontScale)
         let natural = style.ctFont(fontScale: fontScale)
         let ascent = CTFontGetAscent(natural)
         let descent = CTFontGetDescent(natural) + CTFontGetLeading(natural)
