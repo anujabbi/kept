@@ -47,26 +47,49 @@ struct KeptAlertDialog<Content: View, Buttons: View>: View {
                 .contentShape(Rectangle())
                 .onTapGesture(perform: onDismissRequest)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 0) {
-                KeptText(title, style: DaybreakType.section, color: D.ink)
-                    .accessibilityAddTraits(.isHeader)
-                    .padding(.bottom, 16)
-                text.padding(.bottom, 24)
-                SettingsFlowRow(arrangement: .end, spacing: 8, lineSpacing: 12) { buttons }
-                    .frame(maxWidth: .infinity, alignment: .trailing)
+            DialogWidth {
+                VStack(alignment: .leading, spacing: 0) {
+                    KeptText(title, style: DaybreakType.section, color: D.ink)
+                        .accessibilityAddTraits(.isHeader)
+                        .padding(.bottom, 16)
+                    text.padding(.bottom, 24)
+                    SettingsFlowRow(arrangement: .end, spacing: 8, lineSpacing: 12) { buttons }
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                }
+                .padding(24)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(D.cream, in: shape)
+                .clipShape(shape)
             }
-            .padding(24)
-            // As wide as its content wants, between Material's 280 and the 320 an Android dialog window gives it.
-            .frame(minWidth: 280, maxWidth: 320, alignment: .leading)
-            .fixedSize(horizontal: true, vertical: false)
-            .background(D.cream, in: shape)
-            .clipShape(shape)
             .padding(.horizontal, 16)
             .accessibilityElement(children: .contain)
             .accessibilityAddTraits(.isModal)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityAction(.escape, onDismissRequest)
+    }
+}
+
+/// Sizes a dialog card as Android does: as wide as its content wants on one line, but no less
+/// than Material's 280pt and no more than the 320pt an Android dialog window gives it (or the
+/// room there is); then as tall as the content is at that width.
+private struct DialogWidth: Layout {
+    private func width(_ proposal: ProposedViewSize, _ subviews: Subviews) -> CGFloat {
+        let wanted = subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+        let room = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? 320
+        return min(max(wanted, 280), 320, room)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = width(proposal, subviews)
+        let height = subviews.map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height }.max() ?? 0
+        return CGSize(width: width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for subview in subviews {
+            subview.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
+        }
     }
 }
 

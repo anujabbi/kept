@@ -127,6 +127,11 @@ final class PromisePageModel {
         if !cheering { remove.onRemove() }
     }
 
+    /// Cancel closes the page unsaved; it is off while Sprig cheers, when the page closes by itself.
+    func cancel(_ onClose: () -> Void) {
+        if !cheering { close(onClose) }
+    }
+
     /// Cancel, the end of the cheer, or Back with no list open: closes the page, once.
     func close(_ onClose: () -> Void) {
         if !closed {
@@ -259,7 +264,7 @@ public struct PromisePage: View {
             KeptText(PromiseCopy.label, style: DaybreakType.caption.copy(letterSpacing: .em(0.04)), color: D.muted, fontWeight: .extraBold)
                 .accessibilityIdentifier("promise_label")
                 .frame(maxWidth: .infinity, alignment: .leading)
-            QuietButton(text: PromiseCopy.cancel, onClick: { model.close(onClose) }, color: D.muted, enabled: !model.cheering)
+            QuietButton(text: PromiseCopy.cancel, onClick: { model.cancel(onClose) }, color: D.muted, enabled: !model.cheering)
                 .accessibilityIdentifier("promise_cancel")
         }
         .padding(EdgeInsets(top: 12, leading: 24, bottom: 0, trailing: 12))
@@ -372,7 +377,7 @@ extension View {
     }
 }
 
-private struct BlankButton: View {
+struct BlankButton: View {
     let blank: PromiseBlank
     let value: String
     let open: Bool
@@ -382,12 +387,13 @@ private struct BlankButton: View {
         let shape = RoundedRectangle(cornerRadius: 6, style: .circular)
         Button(action: onClick) {
             HStack(alignment: .center, spacing: 0) {
-                KeptText(value, style: sentenceStyle, color: D.purple)
+                // The value takes the room first, as in an Android row; it is never squeezed for the chevron.
+                KeptText(value, style: sentenceStyle, color: D.purple).layoutPriority(1)
                 Icon(DaybreakIcons.Chevron, tint: D.purple).frame(width: 14, height: 14).rotationEffect(.degrees(90))
                     .padding(EdgeInsets(top: 8, leading: 2, bottom: 0, trailing: 0))
             }
             .padding(.horizontal, 2)
-            .frame(minWidth: 48, minHeight: 48)
+            .frame(minWidth: 48, minHeight: 48, alignment: .leading)
             .background(open ? D.purpleTint : .clear)
             .underline()
             .clipShape(shape)
@@ -521,7 +527,7 @@ private struct Option: View {
                 KeptText(option.label, style: DaybreakType.rowTitle, color: ink, fontWeight: option.selected ? .extraBold : .bold)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let hint = option.hint {
-                    KeptText(hint, style: DaybreakType.caption, color: D.muted, fontWeight: .semiBold, maxLines: 1)
+                    KeptText(hint, style: DaybreakType.caption, color: D.muted, fontWeight: .semiBold, maxLines: 1).fixedSize()
                 }
                 if option.selected { Icon(DaybreakIcons.Check, tint: D.purple).frame(width: 14, height: 14) }
             }

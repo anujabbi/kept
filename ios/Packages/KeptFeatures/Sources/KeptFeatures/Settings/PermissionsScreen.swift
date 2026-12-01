@@ -156,10 +156,10 @@ struct PermissionsContent: View {
     }
 
     var body: some View {
-        if mode == .onboarding {
+        if mode.hasFooter {
             let missing = RequiredPermissions.missing(kinds: RequiredPermissions.onboardingGate, granted: granted)
             StepPage(
-                header: .progress(step: permissionsStep, total: OnboardingCopy.steps, onBack: onBack),
+                header: mode.header(step: permissionsStep, onBack: onBack),
                 title: OnboardingCopy.permissionsTitle,
                 line: IPhoneCopy.permissionsLine,
                 footer: {
@@ -178,7 +178,7 @@ struct PermissionsContent: View {
             )
             .accessibilityIdentifier("onboarding_permissions")
         } else {
-            StepPage(header: .back(onBack: onBack), title: OnboardingCopy.permissionsTitle, line: IPhoneCopy.permissionsLine) {
+            StepPage(header: mode.header(step: permissionsStep, onBack: onBack), title: OnboardingCopy.permissionsTitle, line: IPhoneCopy.permissionsLine) {
                 cards
                 KeptText(IPhoneCopy.permissionsHollow, style: DaybreakType.caption, color: D.muted)
                     .padding(EdgeInsets(top: 6, leading: 4, bottom: 0, trailing: 4))
@@ -211,6 +211,7 @@ private struct PermissionCard: View {
                         card.tag, style: DaybreakType.smallLabel.copy(fontSize: 11, lineHeight: 14), color: card.tagInk,
                         fontWeight: .extraBold, maxLines: 1
                     )
+                    .fixedSize()
                     .accessibilityIdentifier("permission_tag_\(card.kind.eventValue)")
                     .padding(.horizontal, 8).padding(.vertical, 3)
                     .frame(minHeight: 22)
@@ -228,6 +229,7 @@ private struct PermissionCard: View {
             } else {
                 Button(action: onGrant) {
                     KeptText(OnboardingCopy.grant, style: DaybreakType.bodySmall, color: D.cream, fontWeight: .bold, maxLines: 1)
+                        .fixedSize()
                         .padding(.horizontal, 16).padding(.vertical, 8)
                         .frame(minHeight: 40)
                         .background(D.ink, in: RoundedRectangle(cornerRadius: 20, style: .circular))

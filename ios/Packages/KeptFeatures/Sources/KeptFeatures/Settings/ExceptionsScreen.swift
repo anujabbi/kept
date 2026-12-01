@@ -12,6 +12,20 @@ public enum BodyMode: CaseIterable, Sendable {
     case onboarding, settings
 }
 
+extension BodyMode {
+    /// What sits at the top of a shared body: in onboarding the back arrow and the progress bar at
+    /// `step`, on a Settings page the back arrow alone.
+    func header(step: Int, onBack: @escaping () -> Void) -> PageHeader {
+        switch self {
+        case .onboarding: .progress(step: step, total: OnboardingCopy.steps, onBack: onBack)
+        case .settings: .back(onBack: onBack)
+        }
+    }
+
+    /// Only an onboarding step has the fixed footer with Continue.
+    var hasFooter: Bool { self == .onboarding }
+}
+
 /// "What stays open?" is onboarding step 5.
 public let exceptionsStep = 5
 
@@ -70,6 +84,15 @@ public struct ExceptionsBody: View {
     }
 }
 
+/// What the page says for a number of exceptions.
+enum ExceptionsLines {
+    /// The line beside "Your exceptions": "Everything locks", "1 app stays open", "2 apps stay open".
+    static func count(_ count: Int) -> String { count == 0 ? IPhoneCopy.noExceptions : OnboardingCopy.appsOpen(count) }
+
+    /// The button under it: "Choose apps" with nothing picked yet, "Change apps" after.
+    static func choose(_ count: Int) -> String { count == 0 ? IPhoneCopy.chooseApps : IPhoneCopy.changeApps }
+}
+
 /// `ExceptionsBody` without the view model, so tests can render it. `count` is how many apps,
 /// categories and sites stay open; `rows` are what the picker returned, one row each.
 struct ExceptionsContent<Rows: View>: View {
@@ -80,16 +103,10 @@ struct ExceptionsContent<Rows: View>: View {
     let onBack: () -> Void
     let onContinue: () -> Void
 
-    /// The line beside "Your exceptions".
-    static func countLine(_ count: Int) -> String { count == 0 ? IPhoneCopy.noExceptions : OnboardingCopy.appsOpen(count) }
-
-    /// The button under it: "Choose apps" with nothing picked yet, "Change apps" after.
-    static func chooseLabel(_ count: Int) -> String { count == 0 ? IPhoneCopy.chooseApps : IPhoneCopy.changeApps }
-
     var body: some View {
-        if mode == .onboarding {
+        if mode.hasFooter {
             StepPage(
-                header: .progress(step: exceptionsStep, total: OnboardingCopy.steps, onBack: onBack),
+                header: mode.header(step: exceptionsStep, onBack: onBack),
                 title: OnboardingCopy.exceptionsTitle,
                 line: IPhoneCopy.exceptionsLine,
                 footer: { PrimaryButton(text: OnboardingCopy.continue, onClick: onContinue).accessibilityIdentifier("onboarding_next") },
@@ -98,7 +115,7 @@ struct ExceptionsContent<Rows: View>: View {
             )
             .accessibilityIdentifier("onboarding_exceptions")
         } else {
-            StepPage(header: .back(onBack: onBack), title: OnboardingCopy.exceptionsTitle, line: IPhoneCopy.exceptionsLine, bodySpacing: 0) { list }
+            StepPage(header: mode.header(step: exceptionsStep, onBack: onBack), title: OnboardingCopy.exceptionsTitle, line: IPhoneCopy.exceptionsLine, bodySpacing: 0) { list }
                 .accessibilityIdentifier("settings_exceptions")
         }
     }
@@ -112,12 +129,12 @@ struct ExceptionsContent<Rows: View>: View {
         VStack(alignment: .leading, spacing: 8) {
             SettingsFlowRow(arrangement: .spaceBetween, lineSpacing: 2) {
                 KeptText(OnboardingCopy.yourExceptions, style: DaybreakType.body, color: D.muted, fontWeight: .bold)
-                KeptText(Self.countLine(count), style: DaybreakType.caption, color: D.muted, fontWeight: .semiBold)
+                KeptText(ExceptionsLines.count(count), style: DaybreakType.caption, color: D.muted, fontWeight: .semiBold)
                     .accessibilityIdentifier("exceptions_count")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 4)
-            ChooseAppsButton(label: Self.chooseLabel(count), onClick: onChoose)
+            ChooseAppsButton(label: ExceptionsLines.choose(count), onClick: onChoose)
         }
         .padding(.bottom, 8)
         rows
@@ -181,7 +198,7 @@ public struct ExceptionRow<Label: View>: View {
     public var body: some View {
         HStack(alignment: .center, spacing: 12) {
             label.frame(maxWidth: .infinity, alignment: .leading)
-            KeptText(OnboardingCopy.staysOpen, style: DaybreakType.smallLabel, color: D.openInk, fontWeight: .semiBold, maxLines: 1)
+            KeptText(OnboardingCopy.staysOpen, style: DaybreakType.smallLabel, color: D.openInk, fontWeight: .semiBold, maxLines: 1).fixedSize()
         }
         .padding(.horizontal, 14).padding(.vertical, 8)
         .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)

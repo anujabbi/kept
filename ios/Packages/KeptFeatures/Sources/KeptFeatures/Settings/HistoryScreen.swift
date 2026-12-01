@@ -154,12 +154,15 @@ private struct HistoryRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     SettingsFlowRow(arrangement: .spaceBetween, lineSpacing: 2) {
                         KeptText(day.day, style: DaybreakType.body.copy(fontWeight: .bold), color: D.ink, softWrap: false, maxLines: 1)
+                            .fixedSize()
                             .accessibilityIdentifier("history_date_\(day.date)")
                             .padding(.trailing, 12)
                             .flowAlignment(.center)
                         HStack(alignment: .center, spacing: 12) {
                             KeptText(day.count, style: DaybreakType.caption, color: D.muted, fontWeight: .semiBold, softWrap: false, maxLines: 1)
+                                .fixedSize()
                             KeptText(day.label, style: DaybreakType.caption, color: day.look.ink, fontWeight: .bold, textAlign: .end, softWrap: false, maxLines: 1)
+                                .fixedSize()
                                 .frame(minWidth: 92, alignment: .trailing)
                                 .accessibilityIdentifier("history_label_\(day.date)")
                         }

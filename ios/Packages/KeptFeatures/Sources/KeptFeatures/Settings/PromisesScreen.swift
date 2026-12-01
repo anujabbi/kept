@@ -57,13 +57,18 @@ public struct PromisesScreen: View {
         Group {
             // Both stores load after the first frame; wait rather than show half a list.
             if let items = Self.items(s: vm.state, g: goals.state) {
-                PromisesContent(items: items, onBack: onBack, onAdd: onAdd, onOpen: { $0.weekly ? onEditGoal($0.id) : onEditHabit($0.id) })
+                PromisesContent(items: items, onBack: onBack, onAdd: onAdd, onOpen: { Self.open($0, onEditHabit: onEditHabit, onEditGoal: onEditGoal) })
             } else {
                 D.cream
             }
         }
         .task { await vm.run() }
         .task { await goals.run() }
+    }
+
+    /// A tap on a card: a weekly goal opens its goal page, a daily habit its habit page.
+    static func open(_ item: PromiseItem, onEditHabit: (Int) -> Void, onEditGoal: (Int) -> Void) {
+        if item.weekly { onEditGoal(item.id) } else { onEditHabit(item.id) }
     }
 
     /// The list once both stores have been read: every habit and goal as a card, in the person's order.
@@ -116,7 +121,7 @@ public struct PromisesContent: View {
 
 /// One promise (`PromiseCard`): the whole card, its chip included, is one button that VoiceOver
 /// reads as the name, the amount and how often.
-private struct PromiseRow: View {
+struct PromiseRow: View {
     let p: PromiseItem
     let onClick: () -> Void
 

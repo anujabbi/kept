@@ -4,8 +4,10 @@ import KeptAnalytics
 import KeptCore
 import KeptData
 import os
+import SwiftUI
 import Testing
 @testable import KeptFeatures
+import KeptUI
 
 /// The events a view model reported, in order.
 final class SettingsAnalyticsRecorder: Analytics {
@@ -217,16 +219,15 @@ final class SettingsWorld {
         return vm
     }
 
-    /// Waits until `done`, as the Android tests' `await` does; records an issue after ten seconds.
+    /// Waits until `done`, as the Android tests' `await` does. It gives up after 4,000 looks rather
+    /// than after a time: the render tests hold the main actor for seconds at a stretch, and a
+    /// clock would run out while this test was only waiting its turn.
     func await(_ what: String, sourceLocation: SourceLocation = #_sourceLocation, _ done: () async throws -> Bool) async rethrows {
-        let deadline = ContinuousClock.now + .seconds(10)
-        while try await !done() {
-            if ContinuousClock.now >= deadline {
-                Issue.record("timed out waiting for \(what)", sourceLocation: sourceLocation)
-                return
-            }
+        for _ in 0..<4_000 {
+            if try await done() { return }
             try? await Task.sleep(for: .milliseconds(5))
         }
+        Issue.record("timed out waiting for \(what)", sourceLocation: sourceLocation)
     }
 
     // What is stored.
@@ -311,9 +312,27 @@ final class PromiseDriver {
         model.done(taken: taken, onDone: onDone)
     }
 
-    func cancel() { model.close(onClose) }
+    /// A tap on Cancel.
+    func cancel() { model.cancel(onClose) }
+
+    /// The cheer has run its `promiseCheerMs`: the page closes by itself.
+    func cheerEnds() { model.close(onClose) }
 
     func tapRemove() {
         if let remove, remove.allowed { model.remove(remove) }
     }
+}
+
+/// How big a view draws itself with nothing to hold it to a size (or at `width`), in points: what
+/// the Android tests read off a node to check a touch target is at least 48 by 48.
+@MainActor
+func settingsDrawnSize(_ view: some View, width: Double? = nil, fontScale: Double = 1) -> CGSize {
+    let renderer = ImageRenderer(
+        content: KeptTheme(reduceMotion: true) { view.frame(width: width.map { CGFloat($0) }) }
+            .environment(\.keptFontScale, fontScale)
+            .environment(\.keptStaticRender, true)
+    )
+    renderer.scale = 1
+    guard let image = renderer.cgImage else { return .zero }
+    return CGSize(width: image.width, height: image.height)
 }
