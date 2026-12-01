@@ -12,7 +12,7 @@ let package = Package(
         .library(name: "KeptAnalytics", targets: ["KeptAnalytics"]),
         .library(name: "KeptAnalyticsPostHog", targets: ["KeptAnalyticsPostHog"]),
     ],
-    dependencies: [.package(url: "https://github.com/PostHog/posthog-ios", from: "4.2.2")],
+    dependencies: [.package(url: "https://github.com/PostHog/posthog-ios", exact: "4.2.2")],
     targets: [
         .target(name: "KeptAnalytics"),
         .target(

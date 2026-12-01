@@ -10,7 +10,7 @@ let package = Package(
     products: [.library(name: "KeptData", targets: ["KeptData"])],
     dependencies: [
         .package(path: "../KeptCore"),
-        .package(url: "https://github.com/groue/GRDB.swift.git", from: "7.0.0"),
+        .package(url: "https://github.com/groue/GRDB.swift.git", exact: "7.12.1"),
     ],
     targets: [
         .target(name: "KeptData", dependencies: ["KeptCore", .product(name: "GRDB", package: "GRDB.swift")]),
