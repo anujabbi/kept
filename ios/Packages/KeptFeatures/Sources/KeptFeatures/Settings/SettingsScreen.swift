@@ -977,10 +977,14 @@ struct NightStartEditor: View {
 /// Shown on any settings page that guards a change with `SettingsViewModel.pendingLockChange`
 /// (issue #1): the lock-change confirm, over the whole screen while a change is waiting. It draws
 /// nothing itself; put it in the page's background.
-struct LockChangeConfirmDialog: View {
-    let vm: SettingsViewModel
+public struct LockChangeConfirmDialog: View {
+    private let vm: SettingsViewModel
 
-    var body: some View {
+    public init(vm: SettingsViewModel) {
+        self.vm = vm
+    }
+
+    public var body: some View {
         Color.clear.frame(width: 0, height: 0).keptDialog(isPresented: vm.pendingLockChange != nil) {
             if let current = vm.pendingLockChange {
                 LockChangeConfirm(message: current.message, onConfirm: vm.confirmPendingLockChange, onCancel: vm.cancelPendingLockChange)
