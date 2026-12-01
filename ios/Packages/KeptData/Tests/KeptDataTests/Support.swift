@@ -1,6 +1,8 @@
 import Foundation
+import GRDB
 import KeptCore
 import os
+import Testing
 @testable import KeptData
 
 /// A local date and time as an instant: `at("2026-11-25", "09:00")`.
@@ -99,5 +101,39 @@ final class Collector<T: Sendable>: Sendable {
             try? await Task.sleep(for: .milliseconds(10))
         }
         return false
+    }
+}
+
+// MARK: - The few Kotlin calls the ported tests lean on
+
+extension Collection {
+    /// Kotlin's `single()`: the only element. Fails the test when there is not exactly one.
+    func single(sourceLocation: SourceLocation = #_sourceLocation) throws -> Element {
+        try #require(count == 1, "expected exactly one element, got \(count)", sourceLocation: sourceLocation)
+        return self[startIndex]
+    }
+}
+
+extension AsyncStream where Element: Sendable {
+    /// Kotlin's `flow.first()`: what the stream holds now.
+    func first() async -> Element? {
+        for await value in self { return value }
+        return nil
+    }
+}
+
+extension KeptDatabase {
+    /// Runs SQL as written, for a row no data access object writes that way.
+    func execute(_ sql: String) async throws {
+        try await writer.write { try $0.execute(sql: sql) }
+    }
+
+    /// Each row of a query as its columns' text, `null` for none, joined with `|`.
+    func rows(_ sql: String) async throws -> [String] {
+        try await writer.read { db in
+            try Row.fetchAll(db, sql: sql).map { row in
+                row.map { _, value in value.isNull ? "null" : (String.fromDatabaseValue(value) ?? "\(value)") }.joined(separator: "|")
+            }
+        }
     }
 }
