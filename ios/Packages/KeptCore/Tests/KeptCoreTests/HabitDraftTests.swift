@@ -5,7 +5,7 @@ import Testing
 /// reads (spec "Habits"; issues #134, #218).
 struct HabitDraftTests {
     private let nb = HabitsCopy.nbsp
-    private func plain(_ s: String) -> String { s.replacingOccurrences(of: String(nb), with: " ") }
+    private func plain(_ s: String) -> String { s.plain(nb) }
 
     @Test func onceADayForOneTime() {
         #expect(HabitDraft.amount(target: 1, unit: HabitDraft.times) == "Once a day")

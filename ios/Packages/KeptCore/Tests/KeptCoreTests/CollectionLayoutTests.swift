@@ -44,7 +44,7 @@ struct CollectionLayoutTests {
     }
 
     @Test func pillNextFormAndDaysLeftFinalFormAtCelestial() {
-        func pill(_ n: Int) -> String { CollectionCopy.nextPill(n).replacingOccurrences(of: "\u{00A0}", with: " ") }
+        func pill(_ n: Int) -> String { CollectionCopy.nextPill(n).plain() }
         #expect(pill(12) == "Thicket in 2 days")
         #expect(pill(0) == "Bud in 3 days")
         #expect(pill(2) == "Bud in 1 day")

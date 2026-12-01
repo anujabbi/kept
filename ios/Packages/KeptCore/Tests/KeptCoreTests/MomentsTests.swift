@@ -7,7 +7,7 @@ struct MomentsTests {
     private let today = "2026-11-25"
     private let yesterday = "2026-11-24"
 
-    @Test func theMomentIsDueInKeptOnlyForTodayOnceAndOnlyForADayThatCounts() {
+    @Test func theMomentIsDueInKEPTOnlyForTodayOnceAndOnlyForADayThatCounts() {
         #expect(MomentRules.dueInKept(pendingDate: today, shownDate: nil, today: today, allDoneOnTime: true))
         #expect(MomentRules.dueInKept(pendingDate: today, shownDate: yesterday, today: today, allDoneOnTime: true))
         #expect(
@@ -25,7 +25,7 @@ struct MomentsTests {
         )
     }
 
-    @Test func aFinishedDayLeavesTheMomentPendingForKeptOnlyWhenNothingElsePlayedIt() {
+    @Test func aFinishedDayLeavesTheMomentPendingForKEPTOnlyWhenNothingElsePlayedIt() {
         #expect(MomentRules.pendingAfterFinish(shownHere: false, shownDate: nil, today: today) == today)
         #expect(MomentRules.pendingAfterFinish(shownHere: false, shownDate: yesterday, today: today) == today)
         #expect(MomentRules.pendingAfterFinish(shownHere: true, shownDate: nil, today: today) == nil, "the lock screen plays it itself")

@@ -163,7 +163,7 @@ struct GapRulesTests {
 
     @Test func everyGapVerdictCarriesCopyForTheRecordAndTheNotification() {
         for verdict in GapRules.Verdict.allCases where verdict.isGap {
-            #expect(!verdict.reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(!KotlinText.isBlank(verdict.reason))
         }
     }
 

@@ -50,3 +50,17 @@ struct UnexpectedCase: Error, CustomStringConvertible {
 
     init(_ value: Any, expected: String) { description = "expected \(expected), got \(value)" }
 }
+
+/// Kotlin's `Pair` (`a to b`), for the tests that compare two values at once. The Swift code under
+/// test returns a tuple where Kotlin returns a `Pair`.
+struct Pair<A: Equatable, B: Equatable>: Equatable {
+    var first: A
+    var second: B
+
+    init(_ first: A, _ second: B) {
+        self.first = first
+        self.second = second
+    }
+
+    init(_ tuple: (A, B)) { self.init(tuple.0, tuple.1) }
+}
