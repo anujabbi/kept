@@ -10,7 +10,13 @@ import UIKit
 /// A new file for a photo proof, `proof/proof_<milliseconds>.jpg` under `filesDir` (the app's
 /// Application Support folder unless another is given). The `proof` folder is made if missing.
 public func newProofFile(_ filesDir: URL = URL.applicationSupportDirectory) -> URL {
-    let directory = filesDir.appendingPathComponent("proof", isDirectory: true)
+    newProofFile(in: filesDir.appendingPathComponent("proof", isDirectory: true))
+}
+
+/// A new file for a photo proof, `proof_<milliseconds>.jpg`, directly in `directory`, which is made
+/// if missing. The app passes the data layer's proof folder, in the container it shares with its
+/// extensions, so a stored file name is found again where the store looks for it.
+public func newProofFile(in directory: URL) -> URL {
     try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     return directory.appendingPathComponent("proof_\(Int((Date().timeIntervalSince1970 * 1000).rounded(.down))).jpg")
 }
@@ -19,9 +25,14 @@ public func newProofFile(_ filesDir: URL = URL.applicationSupportDirectory) -> U
 /// nil when the picture was cancelled or could not be saved, and at once when there is no camera
 /// (the Simulator, a Mac). Show it full screen; `View.photoTick(isPresented:onSaved:)` does.
 public struct PhotoProofCamera: View {
+    private let directory: URL?
     private let onDone: (URL?) -> Void
 
-    public init(onDone: @escaping (URL?) -> Void) { self.onDone = onDone }
+    /// `directory` is the folder the picture is saved into; nil means `newProofFile()`'s default.
+    public init(directory: URL? = nil, onDone: @escaping (URL?) -> Void) {
+        self.directory = directory
+        self.onDone = onDone
+    }
 
     /// False where no camera exists: the Simulator and the Mac.
     public static var isAvailable: Bool {
@@ -35,7 +46,7 @@ public struct PhotoProofCamera: View {
     public var body: some View {
         #if canImport(UIKit)
         if Self.isAvailable {
-            CameraPicker(onDone: onDone).ignoresSafeArea().background(Color.black)
+            CameraPicker(directory: directory, onDone: onDone).ignoresSafeArea().background(Color.black)
         } else {
             Color.black.onAppear { onDone(nil) }
         }
@@ -51,13 +62,16 @@ extension View {
     /// into `newProofFile()`, and when the camera says the picture was taken, play the tick haptic
     /// and hand `onSaved` the file's path. `isPresented` goes back to false when the camera closes,
     /// and at once when the camera is refused or missing. The row's tap sets it to true.
-    public func photoTick(isPresented: Binding<Bool>, onSaved: @escaping (_ path: String) -> Void) -> some View {
-        modifier(PhotoTick(isPresented: isPresented, onSaved: onSaved))
+    ///
+    /// `directory` is where the picture is saved (nil: `newProofFile()`'s default).
+    public func photoTick(isPresented: Binding<Bool>, directory: URL? = nil, onSaved: @escaping (_ path: String) -> Void) -> some View {
+        modifier(PhotoTick(isPresented: isPresented, directory: directory, onSaved: onSaved))
     }
 }
 
 private struct PhotoTick: ViewModifier {
     @Binding var isPresented: Bool
+    let directory: URL?
     let onSaved: (String) -> Void
     @State private var showsCamera = false
 
@@ -68,7 +82,7 @@ private struct PhotoTick: ViewModifier {
                 if wanted, !showsCamera { Task { await open() } }
             }
             .fullScreenCover(isPresented: $showsCamera, onDismiss: { isPresented = false }) {
-                PhotoProofCamera(onDone: finish)
+                PhotoProofCamera(directory: directory, onDone: finish)
             }
         #else
         content.onChange(of: isPresented) { _, wanted in
@@ -99,9 +113,10 @@ private struct PhotoTick: ViewModifier {
 
 #if canImport(UIKit)
 private struct CameraPicker: UIViewControllerRepresentable {
+    let directory: URL?
     let onDone: (URL?) -> Void
 
-    func makeCoordinator() -> Coordinator { Coordinator(onDone: onDone) }
+    func makeCoordinator() -> Coordinator { Coordinator(directory: directory, onDone: onDone) }
 
     func makeUIViewController(context: Context) -> UIImagePickerController {
         let picker = UIImagePickerController()
@@ -113,16 +128,20 @@ private struct CameraPicker: UIViewControllerRepresentable {
     func updateUIViewController(_ picker: UIImagePickerController, context: Context) {}
 
     final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
+        private let directory: URL?
         private let onDone: (URL?) -> Void
 
-        init(onDone: @escaping (URL?) -> Void) { self.onDone = onDone }
+        init(directory: URL?, onDone: @escaping (URL?) -> Void) {
+            self.directory = directory
+            self.onDone = onDone
+        }
 
         func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
             guard let image = info[.originalImage] as? UIImage, let data = image.jpegData(compressionQuality: 0.9) else {
                 onDone(nil)
                 return
             }
-            let file = newProofFile()
+            let file = directory.map(newProofFile(in:)) ?? newProofFile()
             do {
                 try data.write(to: file, options: .atomic)
                 onDone(file)

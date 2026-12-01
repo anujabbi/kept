@@ -7,7 +7,7 @@ import KeptUI
 // No Kotlin file behind this one: Compose does it inside its layout.
 
 /// A screen's pixel grid: `scale` pixels to the point (`@Environment(\.displayScale)`).
-struct PixelGrid {
+struct PixelGrid: Equatable, Sendable {
     let scale: Double
     let fontScale: Double
 
@@ -47,5 +47,33 @@ extension PixelGrid {
     /// A grid for lengths alone, where no text is measured.
     init(scale: Double) {
         self.init(scale: scale, fontScale: 1)
+    }
+}
+
+extension PixelGrid {
+    /// A grid for lengths alone, from a display scale that may not be set yet (0 reads as 1).
+    init(_ scale: Double) {
+        self.init(scale: scale > 0 ? scale : 1, fontScale: 1)
+    }
+
+    /// `ceil(px.toDp())`: whole points that hold `px` pixels.
+    func dp(_ px: Int) -> Int { Int((Double(px) / scale).rounded(.up)) }
+
+    /// A length in points moved onto the pixel grid.
+    func snapped(_ points: Double) -> Double { snap(points) }
+
+    /// The height in whole pixels Android gives a text in `style` that came out `height` points
+    /// tall here. Android puts a whole number of pixels between two baselines (the line height
+    /// rounded up) and rounds the font's ascent and descent; `KeptText` spaces its lines exactly.
+    /// Over a few lines the two drift more than a pixel apart, which is enough to move a layout
+    /// that steps in whole points after the text.
+    func textPx(height: Double, style: KeptTextStyle, fontScale: Double) -> Int {
+        let font = style.ctFont(fontScale: fontScale)
+        let ascent = Double(CTFontGetAscent(font))
+        let descent = Double(CTFontGetDescent(font) + CTFontGetLeading(font))
+        let lineHeight = style.scaledLineHeight(fontScale: fontScale)
+        guard lineHeight > 0, height > 0 else { return px(height) }
+        let lines = max(1, Int(((height - ascent - descent) / lineHeight).rounded()) + 1)
+        return (lines - 1) * Int((lineHeight * scale).rounded(.up)) + px(ascent) + px(descent)
     }
 }

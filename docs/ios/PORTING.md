@@ -138,6 +138,23 @@ that are easy to get wrong.
   `app/src/test/screenshots/`; `Goldens.golden(_:)` / `Goldens.shot(_:)` load the Android images and
   `GoldenPixels.difference(from:)` compares. Set `KEPT_RENDER_DIR` to choose where PNGs go.
 
+**Helpers in `KeptFeatures/Shared`** (read them before writing your own):
+`MeasuringHeights { probes } content: { heights in … }` with `.measuredHeight(id)` for a layout that
+depends on the measured height of a text (Android's `onSizeChanged`); `PixelGrid` for Android's
+whole-pixel rounding where a layout steps in whole dp; `.testTag(_:)` (identifier plus bounds a test
+can read); `Dependencies.shareCard(_:)` and `View.shareSheet(item:)` for sharing;
+`String.unbrokenAtHyphens` where Android never breaks after a hyphen.
+
+**Traps found so far:**
+- `.accessibilityIdentifier` on a stack is handed down to every element inside it, over their own.
+  On a container use `.containerIdentifier(_:)`.
+- `.accessibilityHidden(true)` does not keep a `KeptText` out of the accessibility tree; a measuring
+  probe must be `.hidden()`.
+- `#require` on a value that holds a full page of pixels takes minutes, because Swift Testing
+  describes the value. Use a `guard` and `Issue.record`.
+- `LockRepository.observeState()` emits only when stored data changes. A screen that depends on
+  the clock (the lock window opening, the give-up time passing) also combines `deps.time.ticker(60_000)`.
+
 ## Tests
 
 Swift Testing (`import Testing`). One Swift test file per Kotlin test file, named `FooTests.swift`,

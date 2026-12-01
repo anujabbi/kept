@@ -498,7 +498,7 @@ private struct HomeHabitRow: View {
         // The row's whole pixels, as Android rounds its 68dp, so what follows starts where it does there.
         .frame(minHeight: PixelGrid(scale: displayScale).snap(roomy ? 68 : 56))
         .testTag("home_habit_\(row.id)")
-        .photoTick(isPresented: $camera) { path in actions.onPhoto(row.id, path) }
+        .photoTick(isPresented: $camera, directory: try? ProofFiles.directory()) { path in actions.onPhoto(row.id, path) }
     }
 }
 

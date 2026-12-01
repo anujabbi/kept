@@ -155,7 +155,10 @@ final class AppServices {
         let graph = self.graph
         let analytics = self.analytics
         watchers.append(Task {
-            for await _ in graph.lock.observeState() { await deps.stateChanged() }
+            // The stored state only changes when something is written. The lock also changes with
+            // the clock (the window opens, the give-up time passes, a break ends), so look again
+            // every minute as well.
+            for await _ in combineLatest(graph.lock.observeState(), graph.time.ticker(60_000)) { await deps.stateChanged() }
         })
         watchers.append(Task {
             for await sprig in graph.sprig.state() {

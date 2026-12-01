@@ -77,7 +77,7 @@ public struct SprigEvolvesScreen: View {
             vm.seen()
             await vm.run()
         }
-        .evolveShareSheet($shared)
+        .shareSheet(item: $shared)
     }
 
     /// Renders the share card for this evolution and hands it to the share sheet.
@@ -85,7 +85,7 @@ public struct SprigEvolvesScreen: View {
         let content = ShareCard.Content(
             spec: SprigSpec(form: c.form, pose: .cheer), headline: EvolveCopy.headline(c.form), subline: EvolveCopy.kept(c.streakAtUnlock)
         )
-        shared = try? ShareCard.share(content: content) { deps.analytics.capture(event: $0) }
+        shared = deps.shareCard(content)
     }
 }
 
@@ -239,34 +239,3 @@ func evolveHeadlineStyle(_ headline: String, width: Double, fontScale: Double) -
 
 /// `font-size: 17px; line-height: 1.4; font-weight: 600`.
 private let lineStyle = DaybreakType.body.copy(fontSize: 17, lineHeight: 17 * 1.4, fontWeight: .semiBold)
-
-// MARK: - Sharing
-
-extension View {
-    /// Shows the system share sheet for `item` (the card's PNG and its text) while it is set, and
-    /// clears it when the sheet closes. Nothing is shown on a Mac.
-    fileprivate func evolveShareSheet(_ item: Binding<ShareCard.Item?>) -> some View {
-        #if canImport(UIKit)
-        sheet(isPresented: Binding(get: { item.wrappedValue != nil }, set: { if !$0 { item.wrappedValue = nil } })) {
-            if let shared = item.wrappedValue {
-                ActivitySheet(items: [shared.file, shared.text]).ignoresSafeArea()
-            }
-        }
-        #else
-        self
-        #endif
-    }
-}
-
-#if canImport(UIKit)
-/// `UIActivityViewController`, which has no SwiftUI form that takes a file and a text together.
-private struct ActivitySheet: UIViewControllerRepresentable {
-    let items: [Any]
-
-    func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: items, applicationActivities: nil)
-    }
-
-    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
-}
-#endif
