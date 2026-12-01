@@ -134,6 +134,13 @@ struct KeptTextTests {
         #expect(paragraph("Read", style, maxLines: 2, overflow: .ellipsis).frame(width: 160).lines.count == 1)
     }
 
+    /// A stack asks every child what it does with no room at all; the answer is one line, at once.
+    @Test func noWidthAtAllIsNotBrokenIntoLetters() {
+        let frame = paragraph("Sprig keeps watch and reminds you when it matters.", DaybreakType.body).frame(width: 0)
+        #expect(frame.lines.count == 1)
+        #expect(frame.size.width == 0)
+    }
+
     @Test func softWrapOffKeepsOneLine() {
         let style = DaybreakType.body
         let text = "All set and ready to go"

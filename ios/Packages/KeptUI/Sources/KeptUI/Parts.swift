@@ -112,7 +112,7 @@ public struct FirstLandingBanner: View {
                     .background(D.white, in: Capsule(style: .circular))
                     .frame(minWidth: minTouch, minHeight: minTouch)
             }
-            .buttonStyle(PressedOverlay(shape: Capsule(style: .circular).inset(by: 8), color: D.greenInk))
+            .buttonStyle(PressedOverlay(shape: Capsule(style: .circular), color: D.greenInk, verticalInset: 8))
             .offset(y: -8)
         }
     }
@@ -462,7 +462,7 @@ public struct KeptChip: View {
                 .opacity(enabled ? 1 : 0.4)
                 .frame(minWidth: minTouch, minHeight: minTouch)
         }
-        .buttonStyle(PressedOverlay(shape: Capsule(style: .circular).inset(by: 6), color: selected ? D.white : D.purpleInk))
+        .buttonStyle(PressedOverlay(shape: Capsule(style: .circular), color: selected ? D.white : D.purpleInk, verticalInset: 6))
         .disabled(!enabled)
         .accessibilityAddTraits(traits)
     }

@@ -15,10 +15,12 @@ public enum ButtonDefaults {
 struct PressedOverlay<S: Shape>: ButtonStyle {
     let shape: S
     var color: Color = DaybreakColors.ink
+    /// How far the drawn control sits inside its touch area, above and below.
+    var verticalInset = 0.0
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .overlay { shape.fill(color.opacity(configuration.isPressed ? 0.1 : 0)).allowsHitTesting(false) }
+            .overlay { shape.fill(color.opacity(configuration.isPressed ? 0.1 : 0)).padding(.vertical, verticalInset).allowsHitTesting(false) }
             .contentShape(Rectangle())
     }
 }

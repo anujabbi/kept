@@ -183,7 +183,8 @@ struct TextParagraph: Equatable, Sendable {
         let descent = CTFontGetDescent(font) + CTFontGetLeading(font)
         let lineHeight = style.scaledLineHeight(fontScale: fontScale)
         let limit = max(1, maxLines ?? Int.max)
-        let wraps = softWrap && width != nil
+        // A stack asks what the text does with no width at all; there is nothing to break lines for.
+        let wraps = softWrap && (width ?? 0) >= 1
         let wrapWidth = max(width ?? 0, 1)
 
         // Each line takes every word that fits; a line ends early only at a line feed.

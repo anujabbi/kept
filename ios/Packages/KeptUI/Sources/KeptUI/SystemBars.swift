@@ -40,7 +40,8 @@ extension View {
 }
 
 /// Asks for light (true) or dark (false) status bar icons while it is in the view tree. It draws
-/// nothing and takes no space; `View.statusBarIcons(light:)` is the same request as a modifier.
+/// nothing and takes no space, but a stack still spaces around it: put it in a `ZStack` or a
+/// background, or use `View.statusBarIcons(light:)`, the same request as a modifier.
 public struct StatusBarIcons: View {
     private let light: Bool
 
