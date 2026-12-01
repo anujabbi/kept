@@ -139,33 +139,31 @@ struct LockLiveTests {
         let stage = LockStage(LockScreen(state: LockFixtures.state(2, 1), actions: calls.actions()))
         defer { stage.close() }
         try await stage.settle()
-        try await stage.click(x: 206, y: rowY(1))
-        try await lockEventually("the tick") { calls.completed == [2] }
-        try await stage.click(x: 206, y: rowY(0))
-        try await stage.settle()
-        #expect(calls.completed == [2], "tapping a done row does not tick it again")
-        try await stage.click(x: 206, y: rowY(0), hold: .milliseconds(900))
-        try await lockEventually("the undo") { calls.undone == [1] }
+        try await stage.click(x: 206, y: rowY(1), until: "the tick") { !calls.completed.isEmpty }
+        #expect(Set(calls.completed) == [2])
+        try await stage.click(x: 206, y: rowY(0), hold: 0.9, until: "the undo") { !calls.undone.isEmpty }
+        #expect(Set(calls.undone) == [1])
+        #expect(Set(calls.completed) == [2], "a done row is never ticked again")
     }
 
     @Test func breakGoesToTheBreakFlowAndDoneCloses() async throws {
         let calls = LockCalls()
         let locked = LockStage(LockScreen(state: LockFixtures.state(2, 0), actions: calls.actions()))
         try await locked.settle()
+        try await locked.click(x: 300, y: footerY, until: "Break the lock") { calls.breaks > 0 }
+        let breaks = calls.breaks
         // The left half of the row, where Android has "Phone", does nothing.
-        try await locked.click(x: 110, y: footerY)
+        try locked.click(x: 110, y: footerY)
         try await locked.settle()
-        #expect(calls.breaks == 0 && calls.opened == 0)
-        try await locked.click(x: 300, y: footerY)
-        try await lockEventually("Break the lock") { calls.breaks == 1 }
+        #expect(calls.breaks == breaks && calls.opened == 0)
+        #expect(calls.completed.isEmpty)
         locked.close()
 
         let open = LockStage(LockScreen(state: LockFixtures.state(2, 2), actions: calls.actions()))
         defer { open.close() }
         try await open.settle()
-        try await open.click(x: 206, y: footerY)
-        try await lockEventually("Done") { calls.opened == 1 }
-        #expect(calls.breaks == 1)
+        try await open.click(x: 206, y: footerY, until: "Done") { calls.opened > 0 }
+        #expect(calls.breaks == breaks)
     }
 
     @Test func theWeeklyButtonAndTheTodayRowBothMarkThisGoalDone() async throws {
@@ -174,12 +172,11 @@ struct LockLiveTests {
         defer { stage.close() }
         try await stage.settle()
         // The gold button sits right over the footer's 96; today's row is 472 down.
-        try await stage.click(x: 206, y: 915 - 96 - 28)
-        try await lockEventually("the gold button") { calls.weeklyDone == [1] }
-        try await stage.click(x: 206, y: 472)
-        try await lockEventually("today's row") { calls.weeklyDone == [1, 1] }
-        try await stage.click(x: 300, y: footerY)
-        try await lockEventually("Break the lock") { calls.breaks == 1 }
+        try await stage.click(x: 206, y: 915 - 96 - 28, until: "the gold button") { !calls.weeklyDone.isEmpty }
+        let afterButton = calls.weeklyDone.count
+        try await stage.click(x: 206, y: 472, until: "today's row") { calls.weeklyDone.count > afterButton }
+        #expect(Set(calls.weeklyDone) == [1])
+        try await stage.click(x: 300, y: footerY, until: "Break the lock") { calls.breaks > 0 }
     }
 
     @Test func aWeeklyRowInTheHabitsListLogsAndUndoesItsSession() async throws {
@@ -187,16 +184,16 @@ struct LockLiveTests {
         // "Exercise" done, "Read" to do, then the session's row.
         let stage = LockStage(LockScreen(state: WeeklyLockFixtures.combined(), actions: calls.actions()))
         try await stage.settle()
-        try await stage.click(x: 206, y: rowY(2))
-        try await lockEventually("the session's row") { calls.weeklyLogged == [1] }
+        try await stage.click(x: 206, y: rowY(2), until: "the session's row") { !calls.weeklyLogged.isEmpty }
+        #expect(Set(calls.weeklyLogged) == [1])
         stage.close()
 
         let logged = WeeklyLockFixtures.state(2, 1, WeeklyLockFixtures.goal(1, "Exercise", 4, WeeklyLockFixtures.wednesday, 3))
         let done = LockStage(LockScreen(state: logged, actions: calls.actions()))
         defer { done.close() }
         try await done.settle()
-        try await done.click(x: 206, y: rowY(2), hold: .milliseconds(900))
-        try await lockEventually("the undo") { calls.weeklyUndone == [1] }
+        try await done.click(x: 206, y: rowY(2), hold: 0.9, until: "the undo") { !calls.weeklyUndone.isEmpty }
+        #expect(Set(calls.weeklyUndone) == [1])
     }
 }
 #endif

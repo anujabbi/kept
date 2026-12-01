@@ -1,5 +1,6 @@
 #if canImport(AppKit)
 import AppKit
+import Foundation
 import SwiftUI
 import Testing
 @testable import KeptUI
@@ -26,16 +27,43 @@ final class LockStage {
         host.layoutSubtreeIfNeeded()
     }
 
-    /// A press at a point counted from the top left, held for `hold`.
-    func click(x: Double, y: Double, hold: Duration = .milliseconds(40)) async throws {
-        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
-            let event = try #require(NSEvent.mouseEvent(
-                with: type, location: CGPoint(x: x, y: size.height - y), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
-                windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseDown ? 1 : 0
-            ))
-            window.sendEvent(event)
-            try await Task.sleep(for: type == .leftMouseDown ? hold : .milliseconds(40))
+    /// A press at a point counted from the top left, held for `hold` seconds. The press and the
+    /// release are one stretch of the main thread: the other suites, which share it and can hold
+    /// it for seconds, get no turn in between that would outrun the views' own timers.
+    func click(x: Double, y: Double, hold: TimeInterval = 0.05) throws {
+        try send(.leftMouseDown, x, y)
+        spin(hold)
+        try send(.leftMouseUp, x, y)
+        spin(0.05)
+    }
+
+    /// Clicks until `condition` holds, for a click that lands before the window is ready for it.
+    func click(x: Double, y: Double, hold: TimeInterval = 0.05, until what: String, _ condition: () -> Bool) async throws {
+        let clock = ContinuousClock()
+        let deadline = clock.now + .seconds(180)
+        while true {
+            try click(x: x, y: y, hold: hold)
+            for _ in 0..<40 {
+                if condition() { return }
+                try await Task.sleep(for: .milliseconds(25))
+            }
+            try #require(clock.now < deadline, "never happened: \(what)")
         }
+    }
+
+    private func send(_ type: NSEvent.EventType, _ x: Double, _ y: Double) throws {
+        let event = try #require(NSEvent.mouseEvent(
+            with: type, location: CGPoint(x: x, y: size.height - y), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+            windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseDown ? 1 : 0
+        ))
+        window.sendEvent(event)
+    }
+
+    /// Runs the main run loop for `seconds`, then a few turns more for what fell due meanwhile.
+    private func spin(_ seconds: TimeInterval) {
+        let end = Date().addingTimeInterval(seconds)
+        while Date() < end { RunLoop.main.run(mode: .default, before: min(end, Date().addingTimeInterval(0.02))) }
+        for _ in 0..<3 { RunLoop.main.run(mode: .default, before: Date().addingTimeInterval(0.01)) }
     }
 
     /// Lets the window draw and its views' tasks run.

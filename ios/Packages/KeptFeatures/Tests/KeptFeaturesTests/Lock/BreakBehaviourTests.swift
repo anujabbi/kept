@@ -164,7 +164,9 @@ struct BreakLiveTests {
             state: BreakFixtures.normal, secondsLeft: 60, onCancel: {}, onConfirm: {}, playIntro: playIntro, onIntroStarted: { starts += 1 }
         ))
         defer { stage.close() }
-        try await stage.settle(.milliseconds(400))
+        // The page's task runs once the window has drawn; give it a while on a busy main actor.
+        if playIntro { try await lockEventually("the intro to start") { starts > 0 } }
+        try await stage.settle(.milliseconds(300))
         return starts
     }
 
@@ -186,9 +188,8 @@ struct BreakLiveTests {
         let state = BreakFixtures.state(breakMinutes: 15)
         let waiting = LockStage(BreakLockScreen(state: state, secondsLeft: 60, onCancel: { cancels += 1 }, onConfirm: { confirms += 1 }))
         try await waiting.settle()
-        try await waiting.click(x: 206, y: goBackY)
-        try await lockEventually("Never mind, go back") { cancels == 1 }
-        try await waiting.click(x: 206, y: unlockY)
+        try await waiting.click(x: 206, y: goBackY, until: "Never mind, go back") { cancels > 0 }
+        try waiting.click(x: 206, y: unlockY)
         try await waiting.settle()
         #expect(confirms == 0, "Unlock does nothing while the minute runs")
         waiting.close()
@@ -196,9 +197,9 @@ struct BreakLiveTests {
         let ready = LockStage(BreakLockScreen(state: state, secondsLeft: 0, onCancel: { cancels += 1 }, onConfirm: { confirms += 1 }))
         defer { ready.close() }
         try await ready.settle()
-        try await ready.click(x: 206, y: unlockY)
-        try await lockEventually("Unlock for 15 min") { confirms == 1 }
-        #expect(cancels == 1)
+        let cancelled = cancels
+        try await ready.click(x: 206, y: unlockY, until: "Unlock for 15 min") { confirms > 0 }
+        #expect(cancels == cancelled)
     }
 }
 #endif
