@@ -1,0 +1,78 @@
+# iPhone app: package tests and a Simulator build.
+#
+# Reads no secrets, so it is safe on pull requests in this public repo: the build is unsigned and
+# the keys from .env are simply blank. Signed builds and TestFlight get their own job, on push only.
+name: ios
+
+on:
+  pull_request:
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios.yml"
+  push:
+    branches: [main]
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  packages:
+    name: Package tests
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use the newest Xcode on the runner
+        run: |
+          newest="$(ls -d /Applications/Xcode_*.app | grep -v -i beta | sort -V | tail -1)"
+          sudo xcode-select -s "$newest"
+          xcodebuild -version
+          swift --version
+
+      - name: Test the .env to xcconfig script
+        run: ios/scripts/test-gen-secrets.sh
+
+      - name: swift test
+        run: |
+          for package in KeptCore KeptData KeptUI; do
+            echo "::group::$package"
+            (cd "ios/Packages/$package" && swift test)
+            echo "::endgroup::"
+          done
+
+  app:
+    name: App build (Simulator)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use the newest Xcode on the runner
+        run: |
+          newest="$(ls -d /Applications/Xcode_*.app | grep -v -i beta | sort -V | tail -1)"
+          sudo xcode-select -s "$newest"
+          xcodebuild -version
+
+      - name: Generate the Xcode project
+        working-directory: ios
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build the app and its three extensions
+        working-directory: ios
+        run: |
+          xcodebuild build -project KEPT.xcodeproj -scheme KEPT -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/build.log" 2>&1 || {
+              grep -n -E "error:|error " "$RUNNER_TEMP/build.log" | head -60
+              echo "--- tail"; tail -40 "$RUNNER_TEMP/build.log"; exit 1; }
+          tail -3 "$RUNNER_TEMP/build.log"
