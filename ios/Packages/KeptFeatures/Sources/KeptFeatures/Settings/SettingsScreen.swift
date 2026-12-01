@@ -839,7 +839,10 @@ private struct TimeWheel: View {
             .environment(\.locale, Self.twelveHour)
             .environment(\.calendar, Self.calendar)
             .environment(\.timeZone, .gmt)
-            .frame(maxWidth: .infinity)
+            // The system wheel insists on being 320 points wide, more than the card has inside
+            // its padding. Its columns sit in the middle, so it is centred and its empty sides cut.
+            .frame(minWidth: 0, maxWidth: .infinity)
+            .clipped()
             .accessibilityIdentifier("time_wheel")
         #else
         // A Mac has no wheel picker, and only tests and previews draw this there: the time,

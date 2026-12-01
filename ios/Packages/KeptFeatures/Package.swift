@@ -24,6 +24,13 @@ let package = Package(
                 .product(name: "KeptAccount", package: "KeptAccount"),
             ]
         ),
-        .testTarget(name: "KeptFeaturesTests", dependencies: ["KeptFeatures", "KeptCore", "KeptData", "KeptUI"]),
+        .testTarget(
+            name: "KeptFeaturesTests",
+            dependencies: [
+                "KeptFeatures", "KeptCore", "KeptData", "KeptUI",
+                .product(name: "KeptAnalytics", package: "KeptAnalytics"),
+                .product(name: "KeptAccount", package: "KeptAccount"),
+            ]
+        ),
     ]
 )

@@ -258,7 +258,7 @@ public final class SettingsViewModel {
     /// iPhone only. Opening Apple's picker can add an exception, which opens an app early during
     /// an active lock (issue #1): it asks first. `open` shows the picker.
     public func requestChangeExceptions(_ open: @escaping () -> Void) {
-        self.guard(setting: .exceptionOn, message: exceptionsWhileLocked, held: { $0.any }, action: open)
+        self.guard(setting: .exceptionOn, message: IPhoneCopy.exceptionsWhileLocked, held: { $0.any }, action: open)
     }
 
     @discardableResult
@@ -491,8 +491,3 @@ public final class SettingsViewModel {
         try? await deps.habits.syncCounts(date: deps.time.todayKey())
     }
 }
-
-/// iPhone only: the lock-change confirm's question before Apple's picker opens during a lock.
-/// Android asks per app ("Adding Spotify as an exception opens it early"); the iPhone cannot name
-/// the app, and only learns what was picked once the picker has closed.
-let exceptionsWhileLocked = "Your apps are locked right now. Adding an app as an exception opens it early. Still add one?"

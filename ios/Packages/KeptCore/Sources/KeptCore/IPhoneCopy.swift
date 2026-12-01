@@ -41,6 +41,10 @@ public enum IPhoneCopy {
     /// Replaces the "Always open" chips.
     public static let alwaysOpenNote = "Phone and emergency calls are never locked."
 
+    /// The lock-change confirm before Apple's picker opens during a lock. Android asks per app
+    /// ("Adding Spotify as an exception opens it early"); an iPhone cannot name the app.
+    public static let exceptionsWhileLocked = "Your apps are locked right now. Adding an app as an exception opens it early. Still add one?"
+
     public static let chooseApps = "Choose apps"
     public static let changeApps = "Change apps"
     public static let noExceptions = "Everything locks"

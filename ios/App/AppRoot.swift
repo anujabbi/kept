@@ -8,7 +8,10 @@ struct AppRoot: View {
 
     var body: some View {
         KeptTheme {
-            RootView()
+            KeptApp(
+                deps: services.deps, navigator: services.navigator,
+                seed: services.launchSeed, lockFrom: services.launchLockFrom, due: services.launchDue
+            )
         }
         .enableDaybreakEdgeToEdge()
         .onPreferenceChange(StatusBarIconsKey.self) { value in

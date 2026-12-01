@@ -226,7 +226,7 @@ struct SettingsViewModelTests {
         var opened = 0
         vm.requestChangeExceptions { opened += 1 }
         #expect(opened == 0)
-        #expect(vm.pendingLockChange?.message == exceptionsWhileLocked)
+        #expect(vm.pendingLockChange?.message == IPhoneCopy.exceptionsWhileLocked)
         vm.cancelPendingLockChange()
         #expect(opened == 0)
         vm.requestChangeExceptions { opened += 1 }
