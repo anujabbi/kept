@@ -84,6 +84,12 @@ targets:
       - package: KeptCore
       - package: KeptData
       - package: KeptLock
+        product: KeptLockCore
+      - package: KeptLock
+        product: KeptLock
+      # The exceptions picker and the shield's Sprig, which draw with KeptUI: the app only.
+      - package: KeptLock
+        product: KeptLockUI
       - package: KeptUI
       - target: Monitor
       - target: ShieldConfig
@@ -110,6 +116,11 @@ targets:
       - package: KeptCore
       - package: KeptData
       - package: KeptLock
+        product: KeptLockCore
+      - package: KeptLock
+        product: KeptLock
+  # Asked for the shield's look every time one is drawn. It reads two small files the app and the
+  # monitor wrote (KeptLockCore's ShieldSurface) and bundles a fallback Sprig for each pose.
   ShieldConfig:
     templates: [LockExtension]
     sources:
@@ -129,6 +140,8 @@ targets:
     dependencies:
       - package: KeptCore
       - package: KeptData
+      - package: KeptLock
+        product: KeptLockCore
   ShieldAction:
     templates: [LockExtension]
     sources:
@@ -148,3 +161,5 @@ targets:
     dependencies:
       - package: KeptCore
       - package: KeptData
+      - package: KeptLock
+        product: KeptLockCore
