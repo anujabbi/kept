@@ -176,14 +176,14 @@ struct PermissionsContent: View {
                 },
                 body: { cards }
             )
-            .accessibilityIdentifier("onboarding_permissions")
+            .containerIdentifier("onboarding_permissions")
         } else {
             StepPage(header: mode.header(step: permissionsStep, onBack: onBack), title: OnboardingCopy.permissionsTitle, line: IPhoneCopy.permissionsLine) {
                 cards
                 KeptText(IPhoneCopy.permissionsHollow, style: DaybreakType.caption, color: D.muted)
                     .padding(EdgeInsets(top: 6, leading: 4, bottom: 0, trailing: 4))
             }
-            .accessibilityIdentifier("settings_permissions")
+            .containerIdentifier("settings_permissions")
         }
     }
 
@@ -245,7 +245,7 @@ private struct PermissionCard: View {
         .background(D.white, in: shape)
         .overlay { shape.strokeBorder(card.ring, lineWidth: 1.5).allowsHitTesting(false) }
         .clipShape(shape)
-        .accessibilityIdentifier("permission_\(card.kind.eventValue)")
+        .containerIdentifier("permission_\(card.kind.eventValue)")
     }
 }
 

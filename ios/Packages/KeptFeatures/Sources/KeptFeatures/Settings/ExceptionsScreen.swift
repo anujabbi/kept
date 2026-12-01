@@ -113,10 +113,10 @@ struct ExceptionsContent<Rows: View>: View {
                 bodySpacing: 0,
                 body: { list }
             )
-            .accessibilityIdentifier("onboarding_exceptions")
+            .containerIdentifier("onboarding_exceptions")
         } else {
             StepPage(header: mode.header(step: exceptionsStep, onBack: onBack), title: OnboardingCopy.exceptionsTitle, line: IPhoneCopy.exceptionsLine, bodySpacing: 0) { list }
-                .accessibilityIdentifier("settings_exceptions")
+                .containerIdentifier("settings_exceptions")
         }
     }
 

@@ -891,7 +891,8 @@ struct ReadyStep: View {
                                 .padding(.trailing, Double(ReadySprig.sprigEndDp))
                                 .frame(maxWidth: .infinity, alignment: .topTrailing)
                             PageHeaderRow(header: .progress(step: Self.step, total: OnboardingCopy.steps, onBack: onBack))
-                                .testTag("ready_header")
+                                // Bounds only: an identifier here would replace the arrow's and the bar's own.
+                                .testBounds("ready_header")
                                 .padding(.top, inset)
                             KeptText(title, style: titleStyle, color: D.ink)
                                 .frame(width: textWidth, alignment: .leading)
