@@ -33,6 +33,7 @@ public struct HomeScreen: View {
 
     @State private var vm: HomeViewModel
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.homeInFront) private var inFront
 
     /// `onOpenLocked` is iPhone only: the banner Home shows while a lock holds opens the in-app
     /// Locked screen through it.
@@ -85,8 +86,8 @@ public struct HomeScreen: View {
                 onOpenReveal(id)
             }
         }
-        .onChange(of: RecapCue(pending: s.pendingRecapDate, unseen: s.unseenUnlock?.id), initial: true) { _, cue in
-            if cue.pending != nil && cue.unseen == nil {
+        .onChange(of: RecapCue(pending: s.pendingRecapDate, unseen: s.unseenUnlock?.id, inFront: inFront), initial: true) { _, cue in
+            if cue.inFront && cue.pending != nil && cue.unseen == nil {
                 vm.openPendingRecap { date in
                     vm.firstLandingSeen()
                     onOpenRecap(date)
@@ -115,14 +116,23 @@ public struct HomeScreen: View {
         }
     }
 
-    /// What the recap waits on: a pending date, and no evolution to show first.
+    /// What the recap waits on: a pending date, no evolution to show first, and Home in front.
+    ///
+    /// Home goes on following the store under a page pushed over it, where Android's effects stop
+    /// with the screen. Under the evolution screen it hears that the unlock was seen, and taking
+    /// the recap then would take it with nowhere to open: the shell opens it from Home only, so
+    /// it would never be shown. It is taken when Home is next in front.
     private struct RecapCue: Equatable {
         var pending: String?
         var unseen: Int?
+        var inFront: Bool
     }
 }
 
 extension EnvironmentValues {
+    /// False while another page covers Home in its tab. The shell sets it; alone, Home is in front.
+    @Entry var homeInFront: Bool = true
+
     /// How far Home's page is scrolled when it is drawn to an image, which cannot scroll: the
     /// render tests set it where an Android screenshot was taken scrolled.
     @Entry var homeRenderScroll: Double = 0

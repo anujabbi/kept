@@ -117,6 +117,7 @@ public struct KeptApp: View {
             onAddWeeklyGoal: { nav.navigateFrom(from: .home, to: .weeklyGoalAdd) },
             onOpenLocked: { nav.openLocked() }
         )
+        .environment(\.homeInFront, nav.current == .home)
     }
 
     private var settings: some View {
