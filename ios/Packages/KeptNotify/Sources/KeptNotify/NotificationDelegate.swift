@@ -3,7 +3,6 @@
 // NotificationActionReceiver, and nobody is asked how to show a notification over the app.
 
 import Foundation
-import KeptData
 import UserNotifications
 
 /// The app's `UNUserNotificationCenterDelegate`. It decides how a notification that arrives with
@@ -16,7 +15,7 @@ import UserNotifications
 public final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate, Sendable {
     private let receiver: NotificationActionReceiver
     private let notifications: KeptNotifications
-    private let reminders: (any ReminderScheduling)?
+    private let reminders: ReminderScheduler?
     private let onRoute: @MainActor @Sendable (NotificationRoute) -> Void
 
     /// - Parameters:
@@ -27,7 +26,7 @@ public final class NotificationDelegate: NSObject, UNUserNotificationCenterDeleg
     public init(
         receiver: NotificationActionReceiver,
         notifications: KeptNotifications,
-        reminders: (any ReminderScheduling)? = nil,
+        reminders: ReminderScheduler? = nil,
         onRoute: @escaping @MainActor @Sendable (NotificationRoute) -> Void
     ) {
         self.receiver = receiver
@@ -59,7 +58,7 @@ public final class NotificationDelegate: NSObject, UNUserNotificationCenterDeleg
             // Android, and is reported.
             Task { [notifications, reminders] in
                 await notifications.clearReminder(except: request.identifier)
-                await reminders?.rescheduleAll()
+                await reminders?.reportFired()
             }
         }
         completionHandler(Self.options(shown))

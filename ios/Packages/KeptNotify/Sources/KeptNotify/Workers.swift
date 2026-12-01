@@ -255,6 +255,18 @@ public actor ReminderScheduler: ReminderScheduling {
         }
     }
 
+    /// Reports `reminder_fired` for the rungs whose time has passed, and changes nothing else. For
+    /// the moment KEPT learns that a reminder is out, a tap on it or its arrival over the app, so
+    /// that the report comes before whatever the person does next.
+    public func reportFired() async {
+        await inTurn {
+            let now = self.time.now()
+            let ahead = self.ledger.load().filter { $0.at > now.toEpochMilli() }
+            let unreported = self.reportFired(now: now, allowed: await self.notifications.canPost())
+            self.ledger.save(unreported + ahead)
+        }
+    }
+
     /// Hands the system the rungs still ahead (issue #9), worded from the state as it stands, and
     /// withdraws the ones it held that are no longer among them. See `ReminderSchedule.rungs` for
     /// which those are. A rung the window has no room for, or whose time has passed, is simply
@@ -263,7 +275,7 @@ public actor ReminderScheduler: ReminderScheduling {
     /// It also tidies what is already showing, which Android does as each alarm fires: a reminder
     /// that is no longer true comes down (reminders off, the habits all done or deleted), and of
     /// several showing only the newest stays.
-    public func scheduleReminders() async throws {
+    private func scheduleReminders() async throws {
         let s = try await prefs.currentSettings()
         let today = try await habits.today()
         let streakDays = try await prefs.currentSprig().streakDays
@@ -272,6 +284,7 @@ public actor ReminderScheduler: ReminderScheduling {
         let date = now.toLocalDate(zone: zone)
         let allowed = await notifications.canPost()
 
+        // The rungs still ahead are dropped from the ledger either way: this run decides them afresh.
         let unreported = reportFired(now: now, allowed: allowed)
 
         let remaining = today.habits.filter { !$0.isDone }.map { ReminderPlan.Habit($0) }
@@ -336,9 +349,8 @@ public actor ReminderScheduler: ReminderScheduling {
     }
 
     /// Reports `reminder_fired` for every remembered rung whose time has passed, and returns the
-    /// ones that could not be reported from this process, to be kept. The rungs still ahead are
-    /// dropped either way: the run under way decides them afresh.
-    private func reportFired(now: Instant, allowed: Bool) -> [ScheduledRung] {
+    /// ones that could not be reported from this process, to be kept.
+    private nonisolated func reportFired(now: Instant, allowed: Bool) -> [ScheduledRung] {
         let fired = ledger.load().filter { $0.at <= now.toEpochMilli() }
         guard let analytics else { return Array(fired.suffix(Self.ledgerLimit)) }
         // Switched off in Settings since they were scheduled: they were not shown.

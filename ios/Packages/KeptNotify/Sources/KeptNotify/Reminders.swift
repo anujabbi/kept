@@ -126,7 +126,7 @@ public struct NotificationActionReceiver: Sendable {
     private let analytics: any Analytics
     private let habits: HabitRepository
     private let lock: any LockEnforcing
-    private let reminders: any ReminderScheduling
+    private let reminders: ReminderScheduler
 
     /// `lock` and `reminders` have no counterpart on Android, where the lock service notices a
     /// tick within a second and the next alarm words itself. Here the shields are lifted and the
@@ -137,7 +137,7 @@ public struct NotificationActionReceiver: Sendable {
         analytics: any Analytics,
         habits: HabitRepository,
         lock: any LockEnforcing,
-        reminders: any ReminderScheduling
+        reminders: ReminderScheduler
     ) {
         self.actions = actions
         self.poster = poster
@@ -152,6 +152,8 @@ public struct NotificationActionReceiver: Sendable {
     public func onReceive(_ response: NotificationResponse) async -> NotificationRoute? {
         let kindValue = response.request.userInfo[KeptNotifications.extraReminderKind]
         let kind = ReminderKind.allCases.first { $0.eventValue == kindValue }
+        // A reminder the person is answering has fired; that is reported before the answer is.
+        if KeptNotifications.isReminder(response.request.identifier) { await reminders.reportFired() }
         switch response.action {
         case .dismiss:
             return nil

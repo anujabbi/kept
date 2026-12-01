@@ -67,6 +67,12 @@ public struct KeptNotifications: Sendable {
         await center.authorizationStatus().allowsPosting
     }
 
+    /// iPhone only: where the permission stands, for the permissions page to tell "not asked yet"
+    /// from "refused" (the system asks once; after a no, only Settings changes it).
+    public func authorization() async -> NotificationAuthorization {
+        await center.authorizationStatus()
+    }
+
     /// iPhone only: puts the system's question if it has not been asked. True when notifications
     /// are allowed afterwards.
     public func requestPermission() async -> Bool {
@@ -242,6 +248,9 @@ public struct KeptNotifications: Sendable {
                 scheduled.insert(rung.request.identifier)
             } else if (try? await center.add(rung.request)) != nil {
                 scheduled.insert(rung.request.identifier)
+            } else {
+                // Refused: better no rung than the one it was to replace, with words gone stale.
+                await center.removePending([rung.request.identifier])
             }
         }
         await pruneReminderCategories()

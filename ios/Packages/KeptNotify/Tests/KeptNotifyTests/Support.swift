@@ -78,26 +78,25 @@ final class DataAnalyticsRecorder: DataAnalytics {
     }
 }
 
-/// Stands where the lock package's enforcer stands.
-struct LockRecorder: LockEnforcing {
-    let log: EventLog
-    func refresh() async { log.add("lock.refresh") }
-}
+/// Stands where the lock package's enforcer stands. Each refresh is written down with what was
+/// waiting with the system at that moment, so a test can tell what came before it and what after.
+final class LockRecorder: LockEnforcing {
+    private let log: EventLog
+    private let center: RecordingNotificationCenter
+    private let seen = OSAllocatedUnfairLock<[[NotificationRequest]]>(initialState: [])
 
-/// The real scheduler, with each call written down.
-struct LoggedReminders: ReminderScheduling {
-    let log: EventLog
-    let scheduler: ReminderScheduler
-
-    func rescheduleAll() async {
-        log.add("reminders.rescheduleAll")
-        await scheduler.rescheduleAll()
+    init(log: EventLog, center: RecordingNotificationCenter) {
+        self.log = log
+        self.center = center
     }
 
-    func clear() async {
-        log.add("reminders.clear")
-        await scheduler.clear()
+    func refresh() async {
+        seen.withLock { $0.append(center.pending) }
+        log.add("lock.refresh")
     }
+
+    /// What was waiting at each refresh.
+    var waitingAtRefresh: [[NotificationRequest]] { seen.withLock { $0 } }
 }
 
 /// A day-completion reactor that does the real thing and then fails, as a seam after the tick can.
@@ -133,14 +132,15 @@ struct Rig {
     let poster: ReminderPoster
     let scheduler: ReminderScheduler
     let mustDo: MustDoNotifier
+    let lock: LockRecorder
     let receiver: NotificationActionReceiver
 
     /// - Parameters:
     ///   - mustDoRidesAlong: the scheduler also runs the must-do check, as the app's does.
     ///   - failAfterTick: the day-completion seam throws once it has done its work.
     init(
-        _ day: String = "2026-11-25",
         _ hhmm: String,
+        day: String = "2026-11-25",
         zone: TimeZone = .gmt,
         onboarded: Bool = true,
         streak: Int = 5,
@@ -165,9 +165,9 @@ struct Rig {
             analytics: analytics, ledger: ledger,
             mustDo: mustDoRidesAlong ? mustDo : nil, lock: mustDoRidesAlong ? graph.lock : nil
         )
+        lock = LockRecorder(log: log, center: center)
         receiver = NotificationActionReceiver(
-            actions: graph.actions, poster: poster, analytics: analytics, habits: graph.habits,
-            lock: LockRecorder(log: log), reminders: LoggedReminders(log: log, scheduler: scheduler)
+            actions: graph.actions, poster: poster, analytics: analytics, habits: graph.habits, lock: lock, reminders: scheduler
         )
         try await graph.prefs.updateSettings { stored in
             var s = stored
@@ -200,9 +200,14 @@ struct Rig {
     }
 
     /// Moves the clock, and shows whatever was waiting for a time that has now come.
-    func goTo(_ day: String = "2026-11-25", _ hhmm: String) {
+    func goTo(_ day: String, _ hhmm: String) {
         clock.now = at(day, hhmm, zone: clock.zone)
         center.deliverDue()
+    }
+
+    /// The same, later on 25 November.
+    func goTo(_ hhmm: String) {
+        goTo("2026-11-25", hhmm)
     }
 
     // MARK: - What is waiting and showing
