@@ -42,3 +42,11 @@ func copy<T>(_ value: T, _ change: (inout T) -> Void) -> T {
     change(&changed)
     return changed
 }
+
+/// Thrown where a Kotlin test casts a sealed value to one of its subclasses (`x as Foo.Bar`) and
+/// the Swift enum turns out to be another case: the test fails, as the cast would have.
+struct UnexpectedCase: Error, CustomStringConvertible {
+    var description: String
+
+    init(_ value: Any, expected: String) { description = "expected \(expected), got \(value)" }
+}
