@@ -45,10 +45,12 @@ public struct ScreenTime: ScreenTimeSystem {
         let apps = ShieldSettings.ActivityCategoryPolicy<Application>.all(except: selection.applicationTokens)
         let sites = ShieldSettings.ActivityCategoryPolicy<WebDomain>.all(except: selection.webDomainTokens)
         let store = ManagedSettingsStore(named: LockNames.store)
-        // Only what differs is written, so a refresh that changes nothing does not make the
-        // system put the shield up again.
-        if store.shield.applicationCategories != apps { store.shield.applicationCategories = apps }
-        if store.shield.webDomainCategories != sites { store.shield.webDomainCategories = sites }
+        // Written every time, even when the store already reads the same. What the store reads
+        // back is what this process last wrote, not what Screen Time applied: a shield written
+        // before access was granted reads as set but never takes effect, and skipping "unchanged"
+        // writes left the phone unlocked for good.
+        store.shield.applicationCategories = apps
+        store.shield.webDomainCategories = sites
     }
 
     public func clearShield() {

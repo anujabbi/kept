@@ -71,7 +71,7 @@ public struct ExceptionsBody: View {
             mode: mode,
             count: vm.state.exceptions.count,
             rows: deps.exceptionsUI.rows(),
-            onChoose: { vm.requestChangeExceptions { picking = true } },
+            onChoose: { vm.requestChangeExceptions { Task { picking = await Self.screenTimeReady(deps.permissions) } } },
             onBack: onBack,
             onContinue: onContinue
         )
@@ -81,6 +81,14 @@ public struct ExceptionsBody: View {
             vm.reportsExceptions = true
             await vm.run()
         }
+    }
+
+    /// Whether Apple's picker can be opened. It hands back nothing without Screen Time access, so
+    /// what the person picks would not be kept; and onboarding reaches this page a step before
+    /// the permissions page. Without access, this asks for it first.
+    static func screenTimeReady(_ perms: any PermissionsSource) async -> Bool {
+        if await perms.granted(.screenTime) { return true }
+        return await perms.request(.screenTime)
     }
 }
 
