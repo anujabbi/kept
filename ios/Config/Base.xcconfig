@@ -1,0 +1,16 @@
+// Values that reach Info.plist (the KeptConfig dictionary and the Google URL scheme) and the signing
+// team. The defaults here are what a checkout with no .env gets: blank keys, so analytics is quiet
+// and sign-in shows an error, as on Android. Real values come from Secrets.xcconfig, which
+// scripts/gen-secrets.sh writes from the repo's .env and which is never committed.
+//
+// "//" starts a comment in an xcconfig, so a URL is written "https:/$()/host".
+
+POSTHOG_PROJECT_TOKEN =
+POSTHOG_HOST =
+SUPABASE_URL = https:/$()/kyoxnvrgrydqyftpyovp.supabase.co
+SUPABASE_PUBLISHABLE_KEY =
+GOOGLE_IOS_CLIENT_ID =
+GOOGLE_REVERSED_CLIENT_ID =
+DEVELOPMENT_TEAM =
+
+#include? "Secrets.xcconfig"

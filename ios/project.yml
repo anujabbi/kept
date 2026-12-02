@@ -1,0 +1,193 @@
+# KEPT for iPhone. Run `xcodegen generate` in this folder to write KEPT.xcodeproj, which is not
+# committed. Generating also runs scripts/gen-secrets.sh, which turns the repo's .env into
+# Config/Secrets.xcconfig (keys and the signing team).
+name: KEPT
+options:
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  preGenCommand: scripts/gen-secrets.sh
+configFiles:
+  Debug: Config/Debug.xcconfig
+  Release: Config/Release.xcconfig
+fileGroups:
+  - Config
+  - Entitlements
+  - scripts
+packages:
+  KeptCore:
+    path: Packages/KeptCore
+  KeptData:
+    path: Packages/KeptData
+  KeptLock:
+    path: Packages/KeptLock
+  KeptUI:
+    path: Packages/KeptUI
+  KeptNotify:
+    path: Packages/KeptNotify
+  KeptAnalytics:
+    path: Packages/KeptAnalytics
+  KeptAccount:
+    path: Packages/KeptAccount
+  KeptFeatures:
+    path: Packages/KeptFeatures
+settingGroups:
+  # XcodeGen sets some of these on every target itself, so they are set per target here, not in
+  # the xcconfig, where a target-level value would hide them.
+  common:
+    SWIFT_VERSION: "6.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targetTemplates:
+  LockExtension:
+    type: app-extension
+    platform: iOS
+    settings:
+      groups: [common]
+      base:
+        CODE_SIGN_ENTITLEMENTS: Entitlements/Extension.entitlements
+targets:
+  KEPT:
+    type: application
+    platform: iOS
+    scheme: {}
+    sources:
+      - App
+    info:
+      path: Generated/App-Info.plist
+      properties:
+        CFBundleDisplayName: KEPT
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+          UIImageName: LaunchIcon
+        UIUserInterfaceStyle: Light
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Default
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
+        NSCameraUsageDescription: KEPT uses the camera only when you tick off a habit that asks for a photo. The photo stays on your phone.
+        ITSAppUsesNonExemptEncryption: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        CFBundleURLTypes:
+          - CFBundleURLName: com.zenai.kept.ios
+            CFBundleURLSchemes:
+              - kept
+          - CFBundleURLName: google-sign-in
+            CFBundleURLSchemes:
+              - $(GOOGLE_REVERSED_CLIENT_ID)
+        # Read by AppConfig. Blank values are allowed: analytics goes quiet and sign-in shows an error.
+        KeptConfig:
+          PostHogProjectToken: $(POSTHOG_PROJECT_TOKEN)
+          PostHogHost: $(POSTHOG_HOST)
+          SupabaseURL: $(SUPABASE_URL)
+          SupabasePublishableKey: $(SUPABASE_PUBLISHABLE_KEY)
+          GoogleIOSClientID: $(GOOGLE_IOS_CLIENT_ID)
+    settings:
+      groups: [common]
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.zenai.kept.ios
+        CODE_SIGN_ENTITLEMENTS: Entitlements/App.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    dependencies:
+      - package: KeptCore
+      - package: KeptData
+      - package: KeptLock
+        product: KeptLockCore
+      - package: KeptLock
+        product: KeptLock
+      # The exceptions picker and the shield's Sprig, which draw with KeptUI: the app only.
+      - package: KeptLock
+        product: KeptLockUI
+      - package: KeptUI
+      - package: KeptNotify
+      - package: KeptFeatures
+      - package: KeptAnalytics
+        product: KeptAnalytics
+      - package: KeptAnalytics
+        product: KeptAnalyticsPostHog
+      - package: KeptAccount
+        product: KeptAccount
+      # The real sign-in, with the Supabase and Google SDKs: the app only, never an extension.
+      - package: KeptAccount
+        product: KeptAccountSupabase
+      - target: Monitor
+      - target: ShieldConfig
+      - target: ShieldAction
+  # Runs on schedule with the app closed. Keep it small (about 6 MB of memory is all it gets):
+  # no KeptUI here.
+  Monitor:
+    templates: [LockExtension]
+    sources:
+      - Monitor
+    info:
+      path: Generated/Monitor-Info.plist
+      properties:
+        CFBundleDisplayName: KEPT Monitor
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.deviceactivity.monitor-extension
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).DeviceActivityMonitorExtension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.zenai.kept.ios.monitor
+    dependencies:
+      - package: KeptCore
+      - package: KeptData
+      - package: KeptLock
+        product: KeptLockCore
+      - package: KeptLock
+        product: KeptLock
+      - package: KeptNotify
+  # Asked for the shield's look every time one is drawn. It reads two small files the app and the
+  # monitor wrote (KeptLockCore's ShieldSurface) and bundles a fallback Sprig for each pose.
+  ShieldConfig:
+    templates: [LockExtension]
+    sources:
+      - ShieldConfig
+    info:
+      path: Generated/ShieldConfig-Info.plist
+      properties:
+        CFBundleDisplayName: KEPT Shield
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ManagedSettingsUI.shield-configuration-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShieldConfigurationExtension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.zenai.kept.ios.shieldconfig
+    dependencies:
+      - package: KeptCore
+      - package: KeptData
+      - package: KeptLock
+        product: KeptLockCore
+  ShieldAction:
+    templates: [LockExtension]
+    sources:
+      - ShieldAction
+    info:
+      path: Generated/ShieldAction-Info.plist
+      properties:
+        CFBundleDisplayName: KEPT Shield Action
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ManagedSettings.shield-action-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShieldActionExtension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.zenai.kept.ios.shieldaction
+    dependencies:
+      - package: KeptCore
+      - package: KeptData
+      - package: KeptLock
+        product: KeptLockCore
+      - package: KeptNotify

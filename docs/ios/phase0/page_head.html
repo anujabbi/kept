@@ -1,0 +1,49 @@
+<title>KEPT iPhone Sign-off</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap">
+<style>
+/* Layout: one column of rows; each row pairs Android captures (left, scrolling strip) with the iPhone plan (right). */
+:root{
+  --bg:#FFF9F1; --card:#FFFFFF; --ink:#1E1B3C; --muted:#6E6A88; --line:#E6DFD2; --accent:#5B4AD6; --sky:#FFD0A6;
+  --same-bg:#EAF5EE; --same-ink:#1F6B3F; --diff-bg:#FBE6CC; --diff-ink:#8A4B00; --add-bg:#ECE9FF; --add-ink:#3A2FA0; --drop-bg:#EDEAF3; --drop-ink:#5A5670;
+  --display:"Bricolage Grotesque",ui-rounded,"Avenir Next",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#1B1842; --card:#262257; --ink:#FFF4E4; --muted:#B9B4D6; --line:#3C3778; --accent:#B3A8FF; --sky:#2B2760;
+  --same-bg:#1E4634; --same-ink:#BDEBCF; --diff-bg:#5C3A00; --diff-ink:#FFE1B0; --add-bg:#3A2FA0; --add-ink:#E4DFFF; --drop-bg:#3A3660; --drop-ink:#D2CEE8; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#1B1842; --card:#262257; --ink:#FFF4E4; --muted:#B9B4D6; --line:#3C3778; --accent:#B3A8FF; --sky:#2B2760;
+  --same-bg:#1E4634; --same-ink:#BDEBCF; --diff-bg:#5C3A00; --diff-ink:#FFE1B0; --add-bg:#3A2FA0; --add-ink:#E4DFFF; --drop-bg:#3A3660; --drop-ink:#D2CEE8; color-scheme:dark }
+body{background:var(--bg);color:var(--ink);font-family:var(--display);font-weight:500;font-size:15px;line-height:1.4}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{background:var(--sky);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 40px);padding-bottom:28px;border-bottom-left-radius:50% 28px;border-bottom-right-radius:50% 28px}
+.eyebrow{margin:0 0 8px;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+h1{font-size:clamp(30px,5vw,46px);line-height:1;font-weight:800;letter-spacing:-.02em;margin:0 0 14px;max-width:16ch;text-wrap:balance}
+.lede{max-width:62ch;margin:0 0 18px}
+.tally{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0 0 18px}
+.tally li{background:var(--same-bg);color:var(--same-ink);border-radius:999px;padding:6px 14px;font-weight:700;font-size:13px}
+.tally .t-differs{background:var(--diff-bg);color:var(--diff-ink)} .tally .t-added{background:var(--add-bg);color:var(--add-ink)} .tally .t-dropped{background:var(--drop-bg);color:var(--drop-ink)}
+nav{display:flex;flex-wrap:wrap;gap:6px 16px} nav a{color:var(--ink);font-weight:700;font-size:13px}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{padding-block:8px 64px}
+section{margin-top:44px}
+h2{font-size:28px;line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:0 0 6px}
+.blurb{color:var(--muted);margin:0 0 16px;max-width:65ch}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:20px;background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:18px;margin-bottom:14px}
+.row>div{min-width:0}
+h3{font-size:18px;font-weight:700;margin:0 0 4px}
+.android>p{color:var(--muted);margin:0 0 12px;max-width:60ch}
+.shots{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px}
+.shot{flex:0 0 auto;width:190px;margin:0}
+.shot img,.shot video{display:block;width:100%;aspect-ratio:9/20;object-fit:cover;border-radius:16px;border:1.5px solid var(--line);background:var(--bg)}
+.shot figcaption{font-size:12px;font-weight:700;color:var(--muted);margin-top:4px}
+.clip figcaption{color:var(--accent)}
+.none{color:var(--muted);margin:0}
+.iphone{border-left:1.5px solid var(--line);padding-left:20px}
+.iphone p{margin:10px 0 0}
+.tag{display:inline-block;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;background:var(--same-bg);color:var(--same-ink)}
+.differs .tag{background:var(--diff-bg);color:var(--diff-ink)} .added .tag{background:var(--add-bg);color:var(--add-ink)} .dropped .tag{background:var(--drop-bg);color:var(--drop-ink)}
+.differs,.added,.dropped{border-color:var(--diff-ink)} .added{border-color:var(--add-ink)} .dropped{border-color:var(--drop-ink)}
+.qs,.notes{max-width:70ch;padding-left:22px;margin:0 0 28px} .qs li,.notes li{margin-bottom:10px}
+@media (max-width:720px){ .row{grid-template-columns:minmax(0,1fr)} .iphone{border-left:0;border-top:1.5px solid var(--line);padding:14px 0 0} .shot{width:150px} }
+</style>
