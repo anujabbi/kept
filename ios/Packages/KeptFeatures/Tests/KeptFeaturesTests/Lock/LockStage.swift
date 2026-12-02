@@ -39,15 +39,16 @@ final class LockStage {
 
     /// Clicks until `condition` holds, for a click that lands before the window is ready for it.
     func click(x: Double, y: Double, hold: TimeInterval = 0.05, until what: String, _ condition: () -> Bool) async throws {
-        let clock = ContinuousClock()
-        let deadline = clock.now + .seconds(180)
+        // A number of tries, not a time: see `lockAwait`.
+        var tries = 0
         while true {
             try click(x: x, y: y, hold: hold)
             for _ in 0..<40 {
                 if condition() { return }
                 try await Task.sleep(for: .milliseconds(25))
             }
-            try #require(clock.now < deadline, "never happened: \(what)")
+            tries += 1
+            try #require(tries < 150, "never happened: \(what)")
         }
     }
 
@@ -78,11 +79,14 @@ final class LockStage {
 /// Waits for something a click or a task brings about.
 @MainActor
 func lockEventually(_ what: String, _ condition: () -> Bool) async throws {
-    let clock = ContinuousClock()
-    let deadline = clock.now + .seconds(180)
-    while !condition() {
-        try #require(clock.now < deadline, "never happened: \(what)")
+    // A number of looks, not a time: see `lockAwait`.
+    for _ in 0..<6_000 {
+        if condition() { return }
         try await Task.sleep(for: .milliseconds(20))
     }
+    Issue.record("never happened: \(what)")
+    throw LockNeverHappened()
 }
+
+struct LockNeverHappened: Error {}
 #endif

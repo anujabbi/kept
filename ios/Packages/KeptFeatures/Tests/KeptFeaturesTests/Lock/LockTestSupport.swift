@@ -115,18 +115,18 @@ final class LockRecorder: Analytics {
 }
 
 /// Waits until `condition` holds, looking every few milliseconds, for work that lands from
-/// another task. Fails the test with `what` when it never does. The wait is long because every
-/// suite that draws shares the main actor with these tests and can hold it for seconds at a time.
+/// another task. Fails the test with `what` when it never does.
+///
+/// It gives up after a number of looks, not after a time. Every suite that draws shares the main
+/// actor with these tests and can hold it for seconds at a stretch; on a slow machine (CI's is
+/// about three times slower) a clock runs out while this test is only waiting its turn.
 @MainActor
-func lockAwait(_ what: String, timeout: Duration = .seconds(180), _ condition: @MainActor () async throws -> Bool) async throws {
-    let end = ContinuousClock.now + timeout
-    while !(try await condition()) {
-        if ContinuousClock.now > end {
-            Issue.record("timed out waiting for \(what)")
-            return
-        }
+func lockAwait(_ what: String, looks: Int = 20_000, _ condition: @MainActor () async throws -> Bool) async throws {
+    for _ in 0..<looks {
+        if try await condition() { return }
         try await Task.sleep(for: .milliseconds(3))
     }
+    Issue.record("timed out waiting for \(what)")
 }
 
 /// The newest value of a stream, for a test that moves a clock and looks at what came out.
