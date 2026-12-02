@@ -45,6 +45,8 @@ public enum IPhoneCopy {
     /// ("Adding Spotify as an exception opens it early"); an iPhone cannot name the app.
     public static let exceptionsWhileLocked = "Your apps are locked right now. Adding an app as an exception opens it early. Still add one?"
 
+    /// Above Apple's app picker, whose own title ("Choose Activities") cannot be changed.
+    public static let exceptionsPickerHeader = "Pick the apps that stay open while KEPT locks the rest."
     public static let chooseApps = "Choose apps"
     public static let changeApps = "Change apps"
     public static let noExceptions = "Everything locks"

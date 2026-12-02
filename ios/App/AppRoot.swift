@@ -5,6 +5,7 @@ import SwiftUI
 /// The SwiftUI root: the theme, edge-to-edge insets, the status bar, and the app itself.
 struct AppRoot: View {
     let services: AppServices
+    let phase: ScenePhaseModel
 
     var body: some View {
         KeptTheme {
@@ -14,6 +15,7 @@ struct AppRoot: View {
             )
         }
         .enableDaybreakEdgeToEdge()
+        .environment(\.scenePhase, phase.value)
         .onPreferenceChange(StatusBarIconsKey.self) { value in
             let light = StatusBarIconsKey.lightIcons(value)
             Task { @MainActor in StatusBarBridge.set(light) }

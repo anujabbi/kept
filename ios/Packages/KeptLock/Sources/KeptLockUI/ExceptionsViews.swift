@@ -44,7 +44,11 @@ public struct ExceptionsPicker: View {
         Color.clear
             .frame(width: 0, height: 0)
             .accessibilityHidden(true)
-            .familyActivityPicker(isPresented: $isPresented, selection: $selection)
+            .familyActivityPicker(
+                headerText: IPhoneCopy.exceptionsPickerHeader,
+                isPresented: $isPresented,
+                selection: $selection
+            )
             .task {
                 for await stored in lock.observeExceptions() {
                     let decoded = ExceptionsSelection.decode(stored.selection)
