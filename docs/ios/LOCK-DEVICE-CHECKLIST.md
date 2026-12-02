@@ -13,8 +13,9 @@ schedule to come round.
 
 ## Before you start
 
-1. Build and run scheme **KEPT** from Xcode onto the iPhone (a Debug build; `APPLE_TEAM_ID` in
-   `.env`). All four targets must sign: the app and `Monitor`, `ShieldConfig`, `ShieldAction`.
+1. Put a Debug build on the iPhone: plug it in, unlock it, and run `ios/scripts/run-device.sh`
+   (or build and run scheme **KEPT** from Xcode). `APPLE_TEAM_ID` must be in `.env`. All four
+   targets must sign: the app and `Monitor`, `ShieldConfig`, `ShieldAction`.
 2. In onboarding, add one habit ("Read"), and at "Let KEPT do its job" allow **Screen Time**
    and **Notifications**.
    - You should see Apple's sheet, "KEPT Would Like to Access Screen Time", then Face ID or your passcode.

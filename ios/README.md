@@ -22,6 +22,13 @@ ios/scripts/run-sim.sh -seed -screenTimeGranted     # demo data, skips onboardin
 ios/scripts/run-sim.sh -fresh                       # a clean install, onboarding from the start
 ```
 
+or, with an iPhone plugged in, unlocked and in Developer Mode:
+
+```
+ios/scripts/run-device.sh                           # build, install and open it on the iPhone
+ios/scripts/run-device.sh -lockFrom 845 -due 905    # and set the lock to run 14:05 to 15:05
+```
+
 `xcodegen generate` reads the repo's `.env` (see `.env.example`). Without one the app still builds:
 the keys are blank, so analytics is quiet and sign-in shows an error. A device build also needs
 `APPLE_TEAM_ID` in `.env` and the Apple ID signed in to Xcode; signing is automatic.

@@ -71,4 +71,5 @@ ios/scripts/run-sim.sh -fresh                        # onboarding from the start
 ios/scripts/run-sim.sh -seed -screenTimeGranted      # demo data: 12-day streak, two habits
 ```
 
-On the phone: open `ios/KEPT.xcodeproj` (after `xcodegen generate`), pick the iPhone, Run.
+On the phone, plugged in and unlocked: `ios/scripts/run-device.sh` (add `-fresh` for a clean
+install). Or open `ios/KEPT.xcodeproj` (after `xcodegen generate`), pick the iPhone, Run.
