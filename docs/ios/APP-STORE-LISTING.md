@@ -78,7 +78,7 @@ SCREEN TIME ACCESS, EXPLAINED
 KEPT uses Apple's Screen Time to lock your apps. You approve it once, for yourself. KEPT cannot
 see which apps you have or what you do in them; Apple shows it only the exceptions you pick.
 
-Privacy policy: https://anujabbi.github.io/kept-site/privacy-policy.html
+Privacy policy: https://kepthabits.app/privacy-policy.html
 
 ## Keywords (max 100, comma separated, no spaces needed)
 

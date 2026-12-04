@@ -85,7 +85,7 @@ PERMISSIONS, EXPLAINED
 • Display over other apps: lets the lock screen appear on top of a locked app.
 KEPT uses these only to run the lock.
 
-Privacy policy: https://anujabbi.github.io/kept-site/privacy-policy.html
+Privacy policy: https://kepthabits.app/privacy-policy.html
 
 ## Graphics
 
