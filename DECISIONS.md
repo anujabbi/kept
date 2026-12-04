@@ -1954,3 +1954,25 @@ The kickoff Q&A answers are recorded first; everything after was decided during 
     row, so it scrolls differently). New: `settings_delete_confirm` at 1.0 and 2.0,
     `settings_delete_failed` and `settings_deleted` at 1.0. Every other golden is byte-identical
     to `main`.
+
+- **Account deletion without the app is by email (story #196, tasks #278 and #279, feature #190).**
+  Owner decision on #196, 4 Dec 2026, replacing the planner's first plan (Google sign-in on the
+  web page, email for Apple accounts only).
+  - *Email for everyone.* Someone without the app emails anuj.abbi@gmail.com from the address of
+    the account they signed in with, subject "Delete my KEPT account". The owner deletes the user
+    by hand in Supabase (Authentication → Users; the profile row cascades) within 7 days and
+    replies. This is the same for Google and Apple accounts.
+  - *So the web page has no sign-in.* https://kepthabits.app/delete-account only explains the
+    email route. No Supabase redirect allowlist, no Google web redirect URI and no web Sign in
+    with Apple (which would have needed an Apple Services ID). The owner approved publishing the
+    address and the name Anuj Abbi.
+  - *Two copies of the policy.* kept-site serves the policy users read; `docs/privacy-policy.md`
+    and `.html` here carry the same "Keeping and deleting it" paragraph (#279), which no longer
+    tells people to install the app again.
+  - *Cross-repo flow.* The page and kept-site's policy live in `anujabbi/kept-site` (#278). The
+    card stays the kept issue and `board.sh claim/move` run against it; the PR in kept-site starts
+    `Closes anujabbi/kept#278`. Review is the same loop by hand: inline asks as a comment-type
+    review and the verdict as a PR comment in `board.sh review`'s marker format, posted with
+    `--repo anujabbi/kept-site`. Because `board.sh merge` and `review-recorded` only cover this
+    repo, #278 is `needs-human` and the owner merges it. This repo's copy (#279) goes through the
+    normal pipeline.
