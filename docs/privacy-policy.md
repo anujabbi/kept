@@ -1,6 +1,6 @@
 # KEPT — Privacy Policy
 
-**Last updated: 25 November 2026**
+**Last updated: 4 December 2026**
 
 KEPT ("the app") locks the apps on your phone until the daily habits you chose are done. This
 policy describes exactly what the app does with information. It is short because the app collects
@@ -31,9 +31,11 @@ other than Supabase as our host. KEPT's use of information received from Google 
 Google API Services User Data Policy, including the Limited Use requirements.
 
 **Keeping and deleting it.** We keep your profile until you delete your account. You can delete it
-at any time in the app under **Settings → Delete account**; if you no longer have the app, install
-it again, sign in with the same account and delete it there. Deleting removes your account and
-profile from our database immediately. Signing out alone does not delete anything.
+at any time in the app under **Settings → Delete account**, which removes your account and profile
+from our database immediately. Without the app, email anuj.abbi@gmail.com from the email address of
+the account you signed in with, with the subject "Delete my KEPT account" (instructions at
+<https://kepthabits.app/delete-account>); we delete it within 7 days and reply when it is done.
+Signing out alone does not delete anything.
 
 ## No parent or guardian dashboard
 
