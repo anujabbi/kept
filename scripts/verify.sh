@@ -3,8 +3,13 @@
 # permissions, seeds demo data, walks every screen taking screenshots into verification/,
 # and checks that opening Chrome produces the KEPT lock screen.
 set -u
-SDK="${ANDROID_HOME:-$LOCALAPPDATA/Android/Sdk}"
-ADB="$SDK/platform-tools/adb.exe"
+# SDK lookup: ANDROID_HOME wins; otherwise the platform default. Windows binaries carry .exe.
+case "$(uname -s)" in
+  Darwin) SDK="${ANDROID_HOME:-$HOME/Library/Android/sdk}"; EXE="" ;;
+  Linux)  SDK="${ANDROID_HOME:-$HOME/Android/Sdk}"; EXE="" ;;
+  *)      SDK="${ANDROID_HOME:-${LOCALAPPDATA:-}/Android/Sdk}"; EXE=".exe" ;;
+esac
+ADB="$SDK/platform-tools/adb$EXE"
 PKG=com.zenai.kept
 # applicationId is com.zenai.kept but the Kotlin source package stayed com.example.kept, so adb
 # component names cannot use the ".Class" shorthand — it resolves against the applicationId.
