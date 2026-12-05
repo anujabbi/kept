@@ -53,6 +53,10 @@ object SettingsCopy {
     const val ANALYTICS_HINT = "No name, no email, never which apps you use."
 
     const val HISTORY = "History"
+
+    /** Its own card under History; opens KEPT's Play listing (#270). */
+    const val RATE = "Rate KEPT"
+    const val RATE_HINT = "Tell others if KEPT helps"
     const val PRIVACY = "KEPT never shares your app usage, screen time, or location with anyone."
 
     /** What a switch says to TalkBack. */

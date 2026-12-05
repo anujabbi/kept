@@ -88,6 +88,7 @@ class KeptPreferences @Inject constructor(@ApplicationContext private val contex
         val NIGHT_FROM = intPreferencesKey("night_from_minute")
         val NIGHT_UNTIL = intPreferencesKey("night_until_minute")
         val MUST_DO_NOTIFIED = stringSetPreferencesKey("weekly_must_do_notified")
+        val REVIEW_ASKED = stringSetPreferencesKey("review_moments_asked")
 
         val LEVEL = intPreferencesKey("sprig_level")
         val STREAK = intPreferencesKey("sprig_streak")
@@ -206,6 +207,25 @@ class KeptPreferences @Inject constructor(@ApplicationContext private val contex
             val kept = p[K.MUST_DO_NOTIFIED].orEmpty().toMustDoMarks().filterValues { it == date }
             p[K.MUST_DO_NOTIFIED] = (kept + (goalId to date)).map { (id, d) -> "$id=$d" }.toSet()
         }
+    }
+
+    /**
+     * The moments that have already asked Google Play for a review (#270, `ReviewPrompt` keys).
+     * Not part of [Settings]: nothing shows it.
+     */
+    suspend fun reviewMomentsAsked(): Set<String> = context.dataStore.data.first()[K.REVIEW_ASKED].orEmpty()
+
+    /** Marks [moment] as asked; true only for the call that marked it, so two callers cannot both ask. */
+    suspend fun claimReviewMoment(moment: String): Boolean {
+        var claimed = false
+        context.dataStore.edit { p ->
+            val asked = p[K.REVIEW_ASKED].orEmpty()
+            if (moment !in asked) {
+                p[K.REVIEW_ASKED] = asked + moment
+                claimed = true
+            }
+        }
+        return claimed
     }
 
     private fun Set<String>.toMustDoMarks(): Map<Long, String> = mapNotNull { e ->
