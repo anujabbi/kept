@@ -142,8 +142,11 @@ internal val nightRows = listOf("settings_night_start", "settings_night_end")
 /** Every row tag on the Settings tab, top to bottom. */
 internal val settingsRows = listOf(
     "settings_promises", "settings_lock_from", "settings_give_up", "settings_exceptions_row",
-    "settings_break", "settings_permissions_row", "settings_history",
+    "settings_break", "settings_permissions_row", "settings_history", "settings_rate",
 )
+
+/** Rows with a title and a chevron but no value (#270). */
+internal val valuelessRows = setOf("settings_rate")
 
 /** Screenshots and fit checks of Settings and its pages for one screen size; [prefix] names it. */
 class SettingsShots(private val rule: ComposeContentTestRule, private val prefix: String) {
@@ -341,7 +344,7 @@ class SettingsShots(private val rule: ComposeContentTestRule, private val prefix
             rule.onNodeWithTag(row).performScrollTo()
             rule.waitForIdle()
             assertNoWordSplit(rule, "${row}_title", at, unmerged = true)
-            assertOneLine(at, "${row}_value", unmerged = true)
+            if (row !in valuelessRows) assertOneLine(at, "${row}_value", unmerged = true)
         }
         if (rule.onAllNodesWithTag("settings_account").fetchSemanticsNodes().isNotEmpty()) {
             // Signed in (#194): the name and the email are the user's own, so they may break inside

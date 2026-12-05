@@ -100,8 +100,9 @@ class RevealViewModel @Inject constructor(private val repo: SprigRepository, pri
     }
 }
 
+/** [onCarriedOn] hears the form after "Carry on" closes the screen (Back does not), for the review ask (#270). */
 @Composable
-fun SprigEvolvesScreen(onClose: () -> Unit, vm: RevealViewModel = hiltViewModel()) {
+fun SprigEvolvesScreen(onClose: () -> Unit, onCarriedOn: (SprigForm) -> Unit = {}, vm: RevealViewModel = hiltViewModel()) {
     val card by vm.card.collectAsStateWithLifecycle()
     val ctx = LocalContext.current
     LaunchedEffect(Unit) { vm.seen() }
@@ -112,7 +113,10 @@ fun SprigEvolvesScreen(onClose: () -> Unit, vm: RevealViewModel = hiltViewModel(
         onShare = {
             ShareCard.share(ctx, ShareCard.Content(SprigSpec(c.form, SprigPose.CHEER), EvolveCopy.headline(c.form), EvolveCopy.kept(c.streakAtUnlock)))
         },
-        onCarryOn = onClose,
+        onCarryOn = {
+            onClose()
+            onCarriedOn(c.form)
+        },
         playIntro = vm.introPending,
         onIntroStarted = vm::introStarted,
     )

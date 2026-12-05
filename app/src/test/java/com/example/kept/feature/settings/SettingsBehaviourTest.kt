@@ -16,6 +16,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.unit.toSize
 import com.example.kept.core.data.account.AccountState
 import com.example.kept.core.domain.DeleteUi
 import com.example.kept.core.domain.SettingsCopy
@@ -52,10 +53,33 @@ class SettingsBehaviourTest {
             onEditBreak = { opened += "break" },
             onOpenPermissions = { opened += "permissions" },
             onOpenHistory = { opened += "history" },
+            onRate = { opened += "rate" },
         )
         rule.setContent { Shot(1f) { SettingsFrame(SettingsFixtures.ALL_SET, actions) } }
         for (row in settingsRows) rule.onNodeWithTag(row).performScrollTo().assertHasClickAction().performClick()
-        assertEquals(listOf("promises", "lock_from", "give_up", "exceptions", "break", "permissions", "history"), opened)
+        assertEquals(listOf("promises", "lock_from", "give_up", "exceptions", "break", "permissions", "history", "rate"), opened)
+    }
+
+    @Test fun rate_kept_is_its_own_card_under_history_and_talkback_reads_a_button() {
+        var rated = 0
+        rule.setContent { Shot(1f) { SettingsFrame(SettingsFixtures.ALL_SET, SettingsActions(onRate = { rated++ })) } }
+        val row = rule.onNodeWithTag("settings_rate").performScrollTo()
+        val c = row.fetchSemanticsNode().config
+        assertEquals(Role.Button, c.getOrNull(SemanticsProperties.Role))
+        assertEquals(listOf("Rate KEPT", "Tell others if KEPT helps"), c[SemanticsProperties.Text].map { it.text })
+        rule.onNodeWithTag("settings_rate_value", useUnmergedTree = true).assertDoesNotExist()
+        // Below History, above the privacy line, and not in History's card.
+        // Unclipped, so a node scrolled past the bottom still has its real place.
+        fun place(tag: String) = rule.onNodeWithTag(tag).fetchSemanticsNode().let {
+            androidx.compose.ui.geometry.Rect(it.positionInRoot, it.size.toSize())
+        }
+        val history = place("settings_history")
+        val rate = place("settings_rate")
+        val privacy = place("settings_privacy")
+        assertTrue("a card gap between History and Rate KEPT", rate.top - history.bottom > 10f)
+        assertTrue("Rate KEPT $rate sits above the privacy line $privacy", rate.bottom <= privacy.top)
+        row.performClick()
+        assertEquals(1, rated)
     }
 
     @Test fun every_value_is_live() {

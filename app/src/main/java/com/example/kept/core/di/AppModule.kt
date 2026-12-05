@@ -11,6 +11,8 @@ import com.example.kept.core.data.db.KeptDatabase
 import com.example.kept.core.data.db.ALL_MIGRATIONS
 import com.example.kept.core.notify.KeptNotifications
 import com.example.kept.core.notify.NotificationDayCompletion
+import com.google.android.play.core.review.ReviewManager
+import com.google.android.play.core.review.ReviewManagerFactory
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -41,6 +43,10 @@ annotation class ApplicationScope
 @InstallIn(SingletonComponent::class)
 object AppModule {
     @Provides @Singleton fun clock(): Clock = Clock.systemDefaultZone()
+
+    /** Google Play's in-app review (#270); tests hand `ReviewPrompter` a `FakeReviewManager`. */
+    @Provides @Singleton
+    fun reviewManager(@ApplicationContext ctx: Context): ReviewManager = ReviewManagerFactory.create(ctx)
 
     /**
      * The handler is not optional. `SupervisorJob` keeps one failed child from cancelling its

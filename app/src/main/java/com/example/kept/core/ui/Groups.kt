@@ -105,12 +105,13 @@ data class RowValue(val text: String, val color: Color = D.muted, val dot: Color
 /**
  * A row that opens something (`A7-Settings`): at least 56dp, 16dp sides; the title 16/700 with
  * an optional hint 13/500 under it, the value 15/600 on the right, then an 18dp chevron. The
- * value sits beside the title only when [SettingsRowFit] says it fits; otherwise under it.
+ * value sits beside the title only when [SettingsRowFit] says it fits; otherwise under it. A null
+ * [value] leaves the title, hint and chevron ("Rate KEPT", #270).
  */
 @Composable
 fun ValueRow(
     title: String,
-    value: RowValue,
+    value: RowValue?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     hint: String? = null,
@@ -119,7 +120,7 @@ fun ValueRow(
 ) {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    val style = if (value.dot != null) valueStyle.copy(fontWeight = FontWeight.Bold) else valueStyle
+    val style = if (value?.dot != null) valueStyle.copy(fontWeight = FontWeight.Bold) else valueStyle
     BoxWithConstraints(
         modifier.fillMaxWidth().ruleAbove(!first)
             .clickable(role = Role.Button, onClick = onClick)
@@ -131,18 +132,17 @@ fun ValueRow(
         fun width(text: String, s: TextStyle): Float = with(density) {
             measurer.measure(text, s, softWrap = false, maxLines = 1).size.width.toDp().value
         }
-        val valueW = width(value.text, style) + (if (value.dot != null) 14f else 0f)
-        val trailing = valueW + 12f + 18f
+        val trailing = if (value == null) 18f else width(value.text, style) + (if (value.dot != null) 14f else 0f) + 12f + 18f
         val hintWord = hint?.split(' ')?.maxOf { width(it, hintStyle) } ?: 0f
         val side = SettingsRowFit.sideBySide(width(title, titleStyle), hintWord, trailing, maxWidth.value)
-        val valueText: @Composable () -> Unit = { ValueText(value, style, tag) }
+        val valueText: @Composable () -> Unit = { if (value != null) ValueText(value, style, tag) }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f)) {
                 Text(title, if (tag != null) Modifier.testTag("${tag}_title") else Modifier, style = titleStyle, color = D.ink)
                 if (hint != null) Text(hint, style = hintStyle, color = D.muted)
-                if (!side) Box(Modifier.padding(top = 2.dp)) { valueText() }
+                if (!side && value != null) Box(Modifier.padding(top = 2.dp)) { valueText() }
             }
-            if (side) valueText()
+            if (side && value != null) valueText()
             Icon(DaybreakIcons.Chevron, null, Modifier.size(18.dp), tint = D.faint)
         }
     }
