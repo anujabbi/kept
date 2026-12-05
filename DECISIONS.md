@@ -1989,3 +1989,8 @@ The kickoff Q&A answers are recorded first; everything after was decided during 
     and is not marked asked. A moment is marked asked just before the request goes out, so a
     request that fails still counts and never retries.
   - *The row has no value.* `ValueRow` takes a null value for a title, hint and chevron only.
+- **"Leave KEPT?" has a body line (#273).** The issue designed a title-only dialog ("Leave KEPT?",
+  "Stay", "Leave"). The owner added "Your lock keeps running." under the title when reviewing the
+  mockup (4 Dec 2026), so a user who leaves knows the lock still fires. Same cream card as
+  Settings' sign-out confirm. Android's guidelines discourage exit confirmations; the owner chose
+  it anyway, on Home only.
