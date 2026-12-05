@@ -1976,3 +1976,8 @@ The kickoff Q&A answers are recorded first; everything after was decided during 
     `--repo anujabbi/kept-site`. Because `board.sh merge` and `review-recorded` only cover this
     repo, #278 is `needs-human` and the owner merges it. This repo's copy (#279) goes through the
     normal pipeline.
+- **"Leave KEPT?" has a body line (#273).** The issue designed a title-only dialog ("Leave KEPT?",
+  "Stay", "Leave"). The owner added "Your lock keeps running." under the title when reviewing the
+  mockup (4 Dec 2026), so a user who leaves knows the lock still fires. Same cream card as
+  Settings' sign-out confirm. Android's guidelines discourage exit confirmations; the owner chose
+  it anyway, on Home only.

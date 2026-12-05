@@ -12,6 +12,8 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -25,6 +27,7 @@ import com.example.kept.core.ui.KeptTab
 import com.example.kept.core.ui.KeptTabBar
 import com.example.kept.core.ui.KeptTheme
 import com.example.kept.feature.celebration.CelebrationHost
+import com.example.kept.feature.celebration.CelebrationViewModel
 import com.example.kept.feature.celebration.SprigEvolvesScreen
 import com.example.kept.feature.gallery.GalleryScreen
 import com.example.kept.feature.home.HomeScreen
@@ -131,6 +134,10 @@ fun KeptApp(startDestination: String, pendingRoute: String?, consumeRoute: () ->
     val backStack by nav.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route
     val showBar = currentRoute in tabRoutes.values
+    // Activity-scoped, as before (outside the NavHost); Home reads it so its Back yields to the
+    // celebration's (#273).
+    val celebration: CelebrationViewModel = hiltViewModel()
+    val celebrating by celebration.showing.collectAsStateWithLifecycle()
 
     // One listener for the whole graph, so a new destination cannot be added without a screen view.
     DisposableEffect(nav, analytics) {
@@ -165,6 +172,8 @@ fun KeptApp(startDestination: String, pendingRoute: String?, consumeRoute: () ->
                             onOpenPermissions = { nav.navigate(Routes.PERMISSIONS) },
                             onOpenHabits = { nav.navigateFrom(Routes.HOME, Routes.PROMISES) },
                             onAddWeeklyGoal = { nav.navigateFrom(Routes.HOME, Routes.WEEKLY_GOAL_ADD) },
+                            current = currentRoute == Routes.HOME,
+                            celebrating = celebrating,
                         )
                     }
                     composable(Routes.GALLERY) { GalleryScreen() }
@@ -220,6 +229,6 @@ fun KeptApp(startDestination: String, pendingRoute: String?, consumeRoute: () ->
         // Above the nav graph and the bottom bar: the celebration is a full-screen moment, and it
         // must be able to cover whichever tab is open when the day is finished (issue #9). Kept out
         // of HomeScreen, which is long enough already.
-        if (currentRoute != Routes.ONBOARDING) CelebrationHost()
+        if (currentRoute != Routes.ONBOARDING) CelebrationHost(celebration)
     }
 }
