@@ -21,6 +21,15 @@ discovered the week of launch.
   `KEPT_KEYSTORE_PASSWORD`, `KEPT_KEY_ALIAS`, `KEPT_KEY_PASSWORD` on the release machine.
 - Enrol in **Play App Signing** (the default) so Google holds the app signing key and the keystore
   above is only the upload key.
+- **Register every signing certificate for Google sign-in.** Google returns an ID token only to an
+  app whose signing certificate SHA-1 is an Android OAuth client in Google Cloud (project
+  `gen-lang-client-0081131923` → Google Auth Platform → Clients), package `com.zenai.kept`, one
+  client per SHA-1. That means every SHA-1 under Play Console → Protected with Play → App
+  signing: the current app signing key (classical **and** post-quantum, while "Quantum-ready" is
+  on), every row under "Previous app signing keys", and the upload key; plus the debug key for
+  local builds. The page text hides the values; use each copy button. Check this again whenever
+  the app signing key changes in Play. A missing one fails quietly: the account chooser opens,
+  then KEPT says "Sign-in cancelled" (#296, 5 Dec 2026: only the classical key was registered).
 - Upload an **App Bundle** (`./gradlew :app:bundleRelease`), not the APK.
 - Bump `versionCode` for every upload; `versionName` for every user-visible release.
 
@@ -114,6 +123,9 @@ added.
 - Confirm the release build actually reports to PostHog (the project token comes from `.env` /
   `POSTHOG_PROJECT_TOKEN` and is empty by default, which silently disables analytics).
 - Confirm the privacy policy URL resolves.
+- After the internal-testing upload, sign in with Google on a phone that installed KEPT from Play.
+  Dev, QA and emulator builds are signed with the upload or debug key, never Play's, so only a
+  Play-installed build proves the app signing certificates are registered (section 1).
 
 ## 7. Upload 2.2
 
