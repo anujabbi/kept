@@ -59,6 +59,7 @@ import com.example.kept.core.data.prefs.Settings
 import com.example.kept.core.domain.HomeCopy
 import com.example.kept.core.domain.HomeLayout
 import com.example.kept.core.domain.HomeSprig
+import com.example.kept.core.domain.LeaveConfirm
 import com.example.kept.core.domain.ProofType
 import com.example.kept.core.domain.SprigLook
 import com.example.kept.core.domain.minuteOfDayLabel
@@ -94,6 +95,8 @@ internal class HomeActions(
     val onWeeklyDone: (Long) -> Unit = {},
     val onWeeklyUndo: (Long) -> Unit = {},
     val onAddWeeklyGoal: () -> Unit = {},
+    /** "Leave" in the "Leave KEPT?" dialog: closes the app (#273). */
+    val onLeave: () -> Unit = {},
 )
 
 @Composable
@@ -103,6 +106,10 @@ fun HomeScreen(
     onOpenPermissions: () -> Unit,
     onOpenHabits: () -> Unit,
     onAddWeeklyGoal: () -> Unit,
+    /** Home is the current destination (not under another page mid-transition). */
+    current: Boolean = true,
+    /** The full-screen celebration is showing over Home; its own Back goes first. */
+    celebrating: Boolean = false,
     vm: HomeViewModel = hiltViewModel(),
 ) {
     val s by vm.state.collectAsStateWithLifecycle()
@@ -129,7 +136,7 @@ fun HomeScreen(
 
     HomeContent(
         s,
-        remember(vm, onOpenPermissions, onOpenHabits, onAddWeeklyGoal) {
+        remember(vm, onOpenPermissions, onOpenHabits, onAddWeeklyGoal, activity) {
             HomeActions(
                 onComplete = { vm.complete(it) },
                 onUndo = { vm.undo(it) },
@@ -140,8 +147,11 @@ fun HomeScreen(
                 onWeeklyDone = { vm.logWeekly(it) },
                 onWeeklyUndo = { vm.undoWeekly(it) },
                 onAddWeeklyGoal = onAddWeeklyGoal,
+                onLeave = { activity?.finish() },
             )
         },
+        current = current,
+        celebrating = celebrating,
     )
 }
 
@@ -152,7 +162,13 @@ fun HomeScreen(
  * and compact from 4 ([HomeLayout]).
  */
 @Composable
-internal fun HomeContent(s: HomeUiState, actions: HomeActions, modifier: Modifier = Modifier) {
+internal fun HomeContent(
+    s: HomeUiState,
+    actions: HomeActions,
+    modifier: Modifier = Modifier,
+    current: Boolean = true,
+    celebrating: Boolean = false,
+) {
     // The sky and Sprig follow the habits and any must-do session still holding.
     val total = s.day.total
     val done = s.day.done
@@ -160,6 +176,10 @@ internal fun HomeContent(s: HomeUiState, actions: HomeActions, modifier: Modifie
     val ink by animateColorAsState(SkyRamp.textOn(light), keptTween(Motion.SKY_MS), label = "sky-ink")
     var shieldOpen by rememberSaveable { mutableStateOf(false) }
     BackHandler(enabled = shieldOpen) { shieldOpen = false }
+    // Back on Home asks before the app closes (#273); off whenever something else owns Back.
+    var leaveAsked by rememberSaveable { mutableStateOf(false) }
+    BackHandler(enabled = LeaveConfirm.backAsks(current, shieldOpen, celebrating)) { leaveAsked = true }
+    if (leaveAsked) LeaveKeptConfirm(onLeave = { leaveAsked = false; actions.onLeave() }, onStay = { leaveAsked = false })
 
     val density = LocalDensity.current
     val inset = with(density) { WindowInsets.statusBars.getTop(this).toDp() }

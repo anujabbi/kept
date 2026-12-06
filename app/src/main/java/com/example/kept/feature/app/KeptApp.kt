@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -139,7 +140,10 @@ fun KeptApp(startDestination: String, pendingRoute: String?, consumeRoute: () ->
     // The review ask (#270) after the two moments; both are the activity's, like the celebration.
     val activity = LocalContext.current.findActivity()
     val review: ReviewViewModel = hiltViewModel()
+    // Activity-scoped, as before (outside the NavHost); Home reads it so its Back yields to the
+    // celebration's (#273).
     val celebration: CelebrationViewModel = hiltViewModel()
+    val celebrating by celebration.showing.collectAsStateWithLifecycle()
 
     // One listener for the whole graph, so a new destination cannot be added without a screen view.
     DisposableEffect(nav, analytics) {
@@ -174,6 +178,8 @@ fun KeptApp(startDestination: String, pendingRoute: String?, consumeRoute: () ->
                             onOpenPermissions = { nav.navigate(Routes.PERMISSIONS) },
                             onOpenHabits = { nav.navigateFrom(Routes.HOME, Routes.PROMISES) },
                             onAddWeeklyGoal = { nav.navigateFrom(Routes.HOME, Routes.WEEKLY_GOAL_ADD) },
+                            current = currentRoute == Routes.HOME,
+                            celebrating = celebrating,
                         )
                     }
                     composable(Routes.GALLERY) { GalleryScreen() }
