@@ -67,13 +67,16 @@ Answers implied by the PostHog integration as it ships:
 | --- | --- |
 | Does your app collect or share any of the required user data types? | **Yes** |
 | Is all data encrypted in transit? | **Yes** (HTTPS to `us.i.posthog.com`) |
-| Do you provide a way for users to request data deletion? | **No in-app deletion request**; state that data carries no identifier tied to a person and that uninstalling removes all on-device data, and that collection can be switched off in Settings. |
+| Account creation methods | **OAuth** (optional Sign in with Google, #193). Not "my app does not allow users to create an account". |
+| Delete account URL | `https://kepthabits.app/delete-account` (the web page from #196/#278; deletion by email within 7 days). In the app: Settings → Delete account (#195). |
+| Can users delete some data without deleting their account? | **No.** Analytics carry no identifier tied to a person, so they cannot be looked up; collection can be switched off in Settings, and uninstalling removes all on-device data. |
 | **App activity → App interactions** | Collected, **not** shared. Purpose: Analytics. **Optional** (the Settings toggle). Screen views and product events; no identifier tied to a person (see Device or other IDs below for the random per-install id). |
 | **App info and performance → Crash logs** | Collected, **not** shared. Purpose: Analytics. **Optional** (same toggle). |
 | **App info and performance → Diagnostics** | Collected, **not** shared. Purpose: Analytics. **Optional**. App version, Android SDK level, manufacturer. |
 | App activity → *installed apps / app search* | **Not collected.** KEPT reads the foreground package and the launchable-app list on the device to enforce the lock, but no package name is ever attached to an event or transmitted — enforced by `AnalyticsPropertyNamesTest`. |
 | **Device or other IDs** | **Collected**, not shared. Purpose: Analytics. **Optional** (same toggle). PostHog generates and persists a random per-install `$device_id` and sends it with every event, which Play counts as a device or other ID even though it is not an advertising or hardware ID. KEPT never calls `identify`, so it is never linked to a name, an email or any account, and it is regenerated on reinstall. Declaring it "not collected" because it is anonymous would be wrong: the question asks whether an identifier is transmitted, not whether it is linked to a person. |
-| Personal info (name, email, user IDs) | **Not collected.** No account exists. |
+| **Personal info → Name, Email address, User IDs** | **Collected**, not shared, not processed ephemerally. Purpose: Account management. **Optional** (sign-in can be skipped). Google sends the email, name and a unique account ID; they are stored in one Supabase profile row (processor, not a third-party share) until the user deletes the account. |
+| Other personal info (address, phone, …) | **Not collected.** |
 | Photos and videos | **Not collected.** Photo check-ins stay in app-private storage and are never uploaded. |
 | Location, contacts, messages, files | **Not collected.** |
 | Is the data collected processed ephemerally? | No (PostHog retains events). |
@@ -93,6 +96,13 @@ interactions, already declared. `habit_completed`, `habit_completion_undone` and
 carry the same properties as in 2.1; no event carries a habit's or goal's name, and no SDK was
 added.
 
+**Checked for 2.3 (issue #197).** Sign in with Google (#193), the account in Settings (#194) and
+account deletion (#195) add account data: the rows above for account creation, the delete account
+URL and Personal info were changed in Play Console on 5 Dec 2026, before 2.3 (9) reached any track.
+The privacy policy (repo and live) already covers account data, Supabase as processor, retention
+and deletion. No other new data type: Rate KEPT (#270) uses Play's own review flow and sends KEPT
+nothing.
+
 ## 5. Store listing and content
 
 - Target audience: high school through ~30s (phone addiction / habit follow-through; not parental control). Answer the **Families / target audience** questionnaire honestly; if
@@ -101,7 +111,7 @@ added.
 - Content rating questionnaire (no violence, no user-generated content: nothing a user creates in
   KEPT leaves the device).
 - Ads: **none**. Declare "no ads".
-- App access: no login required — say so, so the reviewer is not blocked.
+- App access (now "Sign in details"): **no part of the app is restricted**. Sign in with Google is optional and every screen works without it, so the reviewer needs no credentials.
 - Screenshots (phone, at least 2; use `docs/play/screenshots/`), feature graphic
   (`docs/play/feature-graphic.png`), short and full description (`docs/growth/PLAY-LISTING.md`),
   app icon (`docs/play/icon-512.png`).
