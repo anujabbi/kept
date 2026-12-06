@@ -76,6 +76,9 @@
 # Credential Manager finds the Play services provider by the class name in its manifest metadata.
 -keep class androidx.credentials.playservices.** { *; }
 -keep class com.google.android.libraries.identity.googleid.** { *; }
+# Play In-App Review (#270): review-ktx references a Play services nullness annotation that is
+# compile-time only and not on the classpath; R8 fails the release build without this (#292).
+-dontwarn com.google.android.gms.common.annotation.NoNullnessRewrite
 
 # --- App ------------------------------------------------------------------------------------
 # Serializable/Parcelable-ish enums crossing Room's TypeConverters by `valueOf`.
