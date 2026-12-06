@@ -1976,3 +1976,16 @@ The kickoff Q&A answers are recorded first; everything after was decided during 
     `--repo anujabbi/kept-site`. Because `board.sh merge` and `review-recorded` only cover this
     repo, #278 is `needs-human` and the owner merges it. This repo's copy (#279) goes through the
     normal pipeline.
+- **Rate KEPT on Google Play (story #270).** Built to the planner's plan comment.
+  - *Where the asks hook in.* The first-kept-day ask runs when the user carries on from the
+    "Promise kept" moment in KEPT (`CelebrationHost`'s carry on, tap or Back, wired in `KeptApp`);
+    the evolve ask runs on "Carry on" in `SprigEvolvesScreen` (`Routes.REVEAL`), not on Back. Both
+    go through `ReviewPrompter`, with the rule in `core/domain/ReviewPrompt`.
+  - *A first kept day finished on the lock screen.* That moment plays in `LockActivity`, where
+    KEPT never asks, so the kept-day ask waits for the next "Promise kept" carried on from in KEPT.
+    The rule is "the kept-day moment asks once ever", not "only on the very first kept day".
+  - *Blocked is not used up.* A moment that finds the lock screen or a break in front (KEPT's
+    activity not resumed), onboarding not finished, or the other moment's overlay up does not ask
+    and is not marked asked. A moment is marked asked just before the request goes out, so a
+    request that fails still counts and never retries.
+  - *The row has no value.* `ValueRow` takes a null value for a title, hint and chevron only.

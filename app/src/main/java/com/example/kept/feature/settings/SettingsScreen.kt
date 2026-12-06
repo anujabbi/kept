@@ -168,6 +168,8 @@ data class SettingsActions(
     val onReminders: (Boolean) -> Unit = {},
     val onAnalytics: (Boolean) -> Unit = {},
     val onOpenHistory: () -> Unit = {},
+    /** "Rate KEPT" (#270): KEPT's Play listing. */
+    val onRate: () -> Unit = {},
     val onSignIn: () -> Unit = {},
     /** Runs the sign out, once the user has confirmed it (#194). */
     val onSignOut: () -> Unit = {},
@@ -214,6 +216,7 @@ fun SettingsScreen(
             onReminders = { vm.setReminders(it) },
             onAnalytics = { vm.setAnalyticsEnabled(it) },
             onOpenHistory = onOpenHistory,
+            onRate = { openPlayListing(activity) },
             onSignIn = { vm.signIn(activity) },
             onSignOut = vm::signOut,
             onDeleteAccount = vm::deleteAccount,
@@ -250,7 +253,7 @@ fun SettingsScreen(
 /**
  * The Settings tab in Daybreak (`A7-Settings`), without the ViewModel so tests can render it:
  * a lilac sky with "Settings" and a small Sprig over the hill, then "Your promise", "Lock" and
- * "Reminders and privacy", the History row and the privacy line. The whole page scrolls; the
+ * "Reminders and privacy", the History row, "Rate KEPT" and the privacy line. The whole page scrolls; the
  * tab bar is outside it.
  */
 @Composable
@@ -355,6 +358,9 @@ private fun Groups(page: SettingsPage, a: SettingsActions) {
         }
         RowGroup(null) {
             ValueRow(SettingsCopy.HISTORY, RowValue(SettingsCopy.bestStreak(page.bestStreak)), a.onOpenHistory, first = true, tag = "settings_history")
+        }
+        RowGroup(null) {
+            ValueRow(SettingsCopy.RATE, null, a.onRate, hint = SettingsCopy.RATE_HINT, first = true, tag = "settings_rate")
         }
         Text(
             SettingsCopy.PRIVACY,

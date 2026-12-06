@@ -12,6 +12,8 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -21,10 +23,13 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.kept.core.analytics.Analytics
 import com.example.kept.core.analytics.Screens
+import com.example.kept.core.domain.ReviewPrompt
+import com.example.kept.core.ui.findActivity
 import com.example.kept.core.ui.KeptTab
 import com.example.kept.core.ui.KeptTabBar
 import com.example.kept.core.ui.KeptTheme
 import com.example.kept.feature.celebration.CelebrationHost
+import com.example.kept.feature.celebration.CelebrationViewModel
 import com.example.kept.feature.celebration.SprigEvolvesScreen
 import com.example.kept.feature.gallery.GalleryScreen
 import com.example.kept.feature.home.HomeScreen
@@ -131,6 +136,10 @@ fun KeptApp(startDestination: String, pendingRoute: String?, consumeRoute: () ->
     val backStack by nav.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route
     val showBar = currentRoute in tabRoutes.values
+    // The review ask (#270) after the two moments; both are the activity's, like the celebration.
+    val activity = LocalContext.current.findActivity()
+    val review: ReviewViewModel = hiltViewModel()
+    val celebration: CelebrationViewModel = hiltViewModel()
 
     // One listener for the whole graph, so a new destination cannot be added without a screen view.
     DisposableEffect(nav, analytics) {
@@ -206,7 +215,12 @@ fun KeptApp(startDestination: String, pendingRoute: String?, consumeRoute: () ->
                     }
                     composable(Routes.REVEAL, arguments = listOf(navArgument("galleryId") { type = NavType.LongType })) {
                         // "Sprig is now {Form}" (issue #130) replaces the old reveal, at the same moment.
-                        SprigEvolvesScreen(onClose = { nav.popBackStack() })
+                        SprigEvolvesScreen(
+                            onClose = { nav.popBackStack() },
+                            onCarriedOn = { form ->
+                                activity?.let { review.ask(it, ReviewPrompt.formKey(form), overlayShowing = celebration.showing.value) }
+                            },
+                        )
                     }
                 }
             }
@@ -220,6 +234,12 @@ fun KeptApp(startDestination: String, pendingRoute: String?, consumeRoute: () ->
         // Above the nav graph and the bottom bar: the celebration is a full-screen moment, and it
         // must be able to cover whichever tab is open when the day is finished (issue #9). Kept out
         // of HomeScreen, which is long enough already.
-        if (currentRoute != Routes.ONBOARDING) CelebrationHost()
+        if (currentRoute != Routes.ONBOARDING) {
+            CelebrationHost(celebration, onCarriedOn = {
+                // The evolve moment may still be up under the celebration: then this one waits.
+                val evolveUp = nav.currentBackStackEntry?.destination?.route == Routes.REVEAL
+                activity?.let { review.ask(it, ReviewPrompt.KEPT_DAY, overlayShowing = evolveUp) }
+            })
+        }
     }
 }
