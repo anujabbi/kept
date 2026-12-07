@@ -99,19 +99,20 @@ framed with `scripts/play-screenshots.py`).
   2.3: it still matches the 2.3 welcome screen.
 - **Phone screenshots:** `docs/play/screenshots/`, eight 1080 × 1920 PNGs (24-bit, no alpha), in
   this order. Captions are drafts for the owner (#306); change them in the PR or ask for a re-render.
-  1. `01-habits-first.png` — "My phone came first. / Now my habits do." (onboarding welcome)
-  2. `02-pick-your-promises.png` — "Pick your promises: / every day or weekly" (onboarding habits
-     step: Exercise 4 days a week, Read every day)
-  3. `03-lock-window.png` — "You pick when / the lock runs" (onboarding lock window, 7:00 am to
-     9:00 pm)
-  4. `04-lock-screen.png` — "Reach for an app, / find your habits first" (the habits lock over
-     Chrome, 1 of 2 done)
-  5. `05-today.png` — "Tick off today's / promises as you go" (Home: one to go, a weekly Swim goal)
-  6. `06-apps-open.png` — "All done? / Your apps open." (the lock after the last habit: "Chrome is
+  1. `01-habits-first.png` — "Less doomscrolling. / More habits kept." (onboarding welcome; the
+     owner's caption on #306)
+  2. `02-pick-your-habits.png` — "Pick your habits" (the promise page: "I will exercise for 30
+     minutes, 4 days a week.")
+  3. `03-today.png` — "Tick off today's / promises as you go" (Home: one to go, a weekly Swim goal)
+  4. `04-apps-open.png` — "All done? / Your apps open." (the lock after the last habit: "Chrome is
      open.")
-  7. `07-sprig-grows.png` — "Keep your streak, / watch Sprig grow" (the Sprig tab at day 12, Bloom)
-  8. `08-optional-account.png` — "No account needed. / Sign-in is optional." (onboarding's
-     optional Sign in with Google step)
+  5. `05-lock-screen.png` — "Apps locked till your / habits are done." (the habits lock over
+     Chrome, 1 of 2 done)
+  6. `06-sprig-grows.png` — "Keep your streak, / watch Sprig grow" (the Sprig tab at day 12, Bloom)
+  7. `07-break-the-lock.png` — "Breaking the lock / costs something" (Break the lock, 1:00, 2 of 3
+     breaks left)
+  8. `08-lock-window.png` — "Set your App / lock times" (onboarding lock window, 7:00 am to
+     9:00 pm)
 
 ## Other listing fields
 

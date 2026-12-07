@@ -1999,3 +1999,7 @@ The kickoff Q&A answers are recorded first; everything after was decided during 
   and `PLAY-LISTING.md` "Graphics" already point there, so the 2.3 set replaces the files in
   `docs/play/screenshots/`. "Current" is the 2.2 set on `main` (git history keeps it), and the PR
   diff is the before and after.
+- **"Less doomscrolling" is the owner's caption (#306).** `PLAY-LISTING.md` "Do not claim" rules
+  out promising "less screen time or any other result". The owner chose "Less doomscrolling. More
+  habits kept." for the first screenshot in his review on #306 (7 Dec 2026), and it is used word
+  for word. The listing text still makes no result claim.
