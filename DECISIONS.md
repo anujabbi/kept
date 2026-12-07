@@ -1989,14 +1989,14 @@ The kickoff Q&A answers are recorded first; everything after was decided during 
     and is not marked asked. A moment is marked asked just before the request goes out, so a
     request that fails still counts and never retries.
   - *The row has no value.* `ValueRow` takes a null value for a title, hint and chevron only.
-- **"Leave KEPT?" has a body line (#273).** The issue designed a title-only dialog ("Leave KEPT?",
-  "Stay", "Leave"). The owner added "Your lock keeps running." under the title when reviewing the
-  mockup (4 Dec 2026), so a user who leaves knows the lock still fires. Same cream card as
-  Settings' sign-out confirm. Android's guidelines discourage exit confirmations; the owner chose
-  it anyway, on Home only.
 - **#303 departs from Design step 2.** The issue kept "KEPT never uploads your habits, photos or
   streak; they live on your phone." That line is false while anonymous usage data is on by default:
   `RolloverRunner.kt` sends `streak` on `rollover`, `AnalyticsInitializer.kt` registers `streak` and
   `habit_count` on every event. The line is scoped to habit names, check-ins and photos instead
   ("Your habit names, check-ins and photos stay on your phone. KEPT never uploads them."), matching
   the privacy policy's "What stays on your phone" (planner amendment).
+- **"Leave KEPT?" has a body line (#273).** The issue designed a title-only dialog ("Leave KEPT?",
+  "Stay", "Leave"). The owner added "Your lock keeps running." under the title when reviewing the
+  mockup (4 Dec 2026), so a user who leaves knows the lock still fires. Same cream card as
+  Settings' sign-out confirm. Android's guidelines discourage exit confirmations; the owner chose
+  it anyway, on Home only.
