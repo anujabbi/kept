@@ -196,7 +196,12 @@ prepared in `docs/play/` on its release issue (2.2 was issue #247, 2.1 issue #18
 8. Production: promote the build that passed the walk and the Play-installed check. Do not upload
    a new bundle. In the internal (or closed) testing release, use **Promote release** →
    **Production**, or in Production → Create new release, add it from the library. The
-   `versionCode` shown must be the one the walk ran on. Paste the same release notes and roll
-   out.
+   `versionCode` shown must be the one the walk ran on. Paste the same release notes.
+   - Production → Countries/regions must list exactly **United States** and **India** (owner
+     decision on #299, 7 Dec 2026). The first production release starts with no countries, so
+     add them before rolling out, and check the list again on every later release.
+   - Roll out to **100%** of users, with no staged rollout (owner decision on #299, 7 Dec 2026).
+     Play offers a staged percentage at this step. A later release may use one, but only when
+     the owner chooses it for that release. Without that decision, the rollout is 100%.
 9. Record what shipped: a comment `Production build: <short SHA>, <versionName> (<versionCode>)`
    on the release issue, where the SHA is the commit the bundle was built from.
