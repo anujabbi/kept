@@ -2000,3 +2000,12 @@ The kickoff Q&A answers are recorded first; everything after was decided during 
   mockup (4 Dec 2026), so a user who leaves knows the lock still fires. Same cream card as
   Settings' sign-out confirm. Android's guidelines discourage exit confirmations; the owner chose
   it anyway, on Home only.
+- **Play screenshots stay in `docs/play/` (#306).** The issue named `docs/store/screenshots/current/`
+  and `proposed/`. The repo's home for listing art is `docs/play/`, and the release checklist (§7)
+  and `PLAY-LISTING.md` "Graphics" already point there, so the 2.3 set replaces the files in
+  `docs/play/screenshots/`. "Current" is the 2.2 set on `main` (git history keeps it), and the PR
+  diff is the before and after.
+- **"Less doomscrolling" is the owner's caption (#306).** `PLAY-LISTING.md` "Do not claim" rules
+  out promising "less screen time or any other result". The owner chose "Less doomscrolling. More
+  habits kept." for the first screenshot in his review on #306 (7 Dec 2026), and it is used word
+  for word. The listing text still makes no result claim.
