@@ -135,7 +135,7 @@ Heading (kept):
 
 Chips:
 
-> Exercise 30 min · Read 10 pages · Practise guitar · Study
+> Exercise 30 min · Read 10 pages · Practice guitar · Study
 
 ### Step 2 of 3
 
@@ -293,7 +293,7 @@ Heading:
 
 Lede (must match #303):
 
-> No account needed. Signing in with Google is optional, and your habits stay on your phone.
+> No account needed. Sign in with Google only if you want to; KEPT then stores just your email, name and an account ID.
 
 Points:
 
@@ -309,8 +309,8 @@ Links:
 
 > Privacy policy (→ `/privacy-policy.html`) · Delete your account (→ `/delete-account`)
 
-*Sources: optional-account lede, #303 Design step 1's example line (#303 is not approved yet, so
-this line **must match #303** once it is); "Skip it and KEPT works exactly the same.",
+*Sources: optional-account lede, the #303 wording from PR #313, chosen by the owner on #310
+(7 Dec 2026); "Skip it and KEPT works exactly the same.",
 `core/domain/AccountCopy.kt` `STEP_LINE`; email, name and account ID, PP lines 14 to 15 and 25
 and `core/data/account/SupabaseAccountRepository.kt` (email and display name); habits, check-ins,
 photos and check-in history stored only on the phone, PP lines 44 to 56 and `core/ui/PhotoProof.kt`; the streak is **not** claimed to stay on the phone, because usage data sends it (`core/data/RolloverRunner.kt` lines 150 to 155, the `rollover` event's `streak`; `core/analytics/AnalyticsInitializer.kt` lines 45 to 50 register `habit_count` and `streak` on every event; `core/data/HabitActions.kt` line 59 sends `habit_completed` on each tick, never the title), PP lines 71 to 95;
@@ -446,16 +446,21 @@ Answer each on the PR; the recommendation is what #311 builds if you agree.
 1. **Keep the "Source on GitHub" link?** #160 says the kept repo may become private.
    *Recommendation: drop it.* A private repo makes it a 404, and the page doesn't need it to
    convince anyone. Add it back if the repo stays public.
+   Answered (owner, 7 Dec 2026): drop it.
 2. **Delete the old 18 MB v0.1.0 download file from kept-site, or only unlink it?** Deleting makes
    the old URL return 404. *Recommendation: delete it.* Nothing on the new page links to it, and
    anyone holding the old link should get the Play listing, not a build from October.
+   Answered (owner, 7 Dec 2026): delete it.
 3. **Add the weekly goals and night lockdown line to How it works** (the "Optional line under the
    steps" above), or leave them to the Play listing? *Recommendation: add it.* It's one short
    paragraph, and both are reasons to install that the three steps don't cover.
+   Answered (owner, 7 Dec 2026): add it.
 4. **Is KEPT free on Play?** The copy says "Free on Google Play" in four places. The app has no
    billing code, but the price is set in Play Console. *Recommendation: keep "Free" if the
    Console price is free; otherwise remove the word everywhere.*
+   Answered (owner, 7 Dec 2026): keep "Free"; confirm the Console price is Free before #311 publishes.
 5. **Your story in the hero lede.** "I'd pick up my phone to check one thing, and the feed would
    take the rest of the evening" is my guess at your story. *Recommendation: rewrite it in your
    own words, or cut that sentence and keep "Are you frustrated with doomscrolling? I am. So I
    built KEPT."*
+   Answered (owner, 7 Dec 2026): keep it as drafted.
