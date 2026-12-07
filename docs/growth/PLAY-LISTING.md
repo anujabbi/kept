@@ -15,6 +15,12 @@ Refreshed 2026-11-26 for 2.2 (issue #247); the 2.2 lines were checked against `m
 `Promise.kt` (the one-sentence promise, every day or 1 to 6 days a week, an amount per
 session), `PromiseList.kt` and `PromisesScreen.kt` (Settings → Your promises, switching between
 every day and weekly), `Rules.kt` and `WeeklyGoalRules.kt` (ten daily habits, plus up to three weekly).
+Refreshed 2026-12-07 for 2.3 (9) (issue #303). The whole full description was re-checked against
+`main` at e2e1c6a; the 2.3 lines against `AccountRepository.kt` (sign-in is optional, and every
+screen works signed out), `SettingsScreen.kt` (the account row, Sign out and Delete account), the
+Rate KEPT row (`SettingsLayout.kt`), the Leave KEPT? dialog (`LeaveConfirm.kt`), and what anonymous
+usage data sends: `RolloverRunner.kt` (`streak` on `rollover`), `AnalyticsInitializer.kt`
+(`streak` and `habit_count` on every event) and `HabitActions.kt` (`habit_completed`).
 Edit freely; if a feature changes, update this file in the same PR.
 
 ## App name (max 30)
@@ -31,7 +37,7 @@ Willpower loses to an infinite feed. KEPT changes the deal: your phone stays loc
 the promises you made to yourself today. Habits first. Phone after.
 
 HOW IT WORKS
-• Make up to ten daily promises to yourself: read, work out, study, practise guitar, whatever matters
+• Make up to ten daily promises to yourself: read, work out, study, practice guitar, whatever matters
   to you. Each one is a sentence, like "I will exercise for 30 minutes, 4 days a week." Pick
   from the lists or write your own.
 • Choose when the lock runs. From then until your habits are done, every app is locked except the
@@ -74,8 +80,9 @@ REAL LIFE HAPPENS
   A fourth writes the day off, and the shield can't save it.
 
 BUILT FOR YOU, NOT FOR SOMEONE WATCHING YOU
-• No account, no sign-up, no ads.
-• KEPT never uploads your habits, photos or streak; they live on your phone.
+• No account needed. Sign in with Google only if you want to; KEPT then stores just your email,
+  name and an account ID. No ads.
+• Your habit names, check-ins and photos stay on your phone. KEPT never uploads them.
 • Anonymous usage data helps improve KEPT; turn it off any time in Settings.
 • Not a parental-control app. You set it up for yourself.
 
@@ -110,11 +117,16 @@ screenshots were refreshed for 2.1 in issue #185 and for 2.2 in issue #247, fram
 ## Other listing fields
 
 - Category: Productivity (alternative: Health & Fitness).
-- Ads: none. App access: no login required.
+- Ads: none. App access: all functionality available without special access (no part restricted;
+  matches the "Sign in details" answer in `PLAY-RELEASE-CHECKLIST.md`).
 - Target audience: 13+ (see `PLAY-RELEASE-CHECKLIST.md` §5).
 
-## Do not claim (not in the app on 2026-11-26)
+## Do not claim (not in the app on 2026-12-07, 2.3 (9))
 
+- No account at all — since 2.3 there is an optional Google sign-in. Say instead: no account
+  needed; optional Google sign-in stores your email, name and an account ID.
+- That the streak, or nothing at all, leaves the phone — anonymous usage data sends the streak
+  length and habit count unless it is turned off in Settings.
 - A separate "Weekly goals" or "Your habits" screen — since 2.2 both live in one list, Settings
   → Your promises.
 - Seven days a week for a new weekly goal — new ones go from one to six (seven is "every day");
