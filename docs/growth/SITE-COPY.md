@@ -1,9 +1,9 @@
-# kepthabits.app copy — draft for owner approval (#310, story #307)
+# kepthabits.app copy — approved by the owner, 7 Dec 2026 (#310, story #307)
 
 Checked against `main` at e2e1c6a (7 Dec 2026, KEPT 2.3, versionCode 9).
 
-Status: **draft, not approved.** The owner comments `/approve` on the PR when every word below is
-right. Merging this file publishes nothing; #311 builds it into the `anujabbi/kept-site` repo.
+Status: **approved by the owner, 7 Dec 2026** (the [em] comment on #310). The PR still needs a
+recorded `/approve` or reviewer approval to merge. Merging this file publishes nothing; #311 builds it into the `anujabbi/kept-site` repo.
 
 ## How to read this file
 
@@ -115,7 +115,7 @@ works exactly the same.") and PP line 11; emergency calls, `core/domain/Allowlis
 `core/domain/LockLayout.kt`; lock-screen headline "{App} can wait.",
 `core/domain/LockLayout.kt` `headline`; "Phone" and "Break the lock", `LockLayout.kt`
 `PHONE`, `BREAK`; tick on the lock screen, PL line 40. "I'd pick up my phone … the rest of the
-evening" is the owner's story; the owner confirms it is true or rewrites it.*
+evening" is the owner's story; the owner kept the sentence as drafted (7 Dec 2026).*
 
 ## How it works (audit #19 to #24)
 
@@ -157,7 +157,7 @@ Chips:
 
 > Day 3 · Bud · Day 7 · Bloom · Day 30 · Grove
 
-### Optional line under the steps (For the owner, question 3)
+### Line under the steps (For the owner, question 3)
 
 > Not every habit is daily. Make one weekly, from one to six days a week, and it locks your phone only on the day you can't skip. Want a lock at night too? Turn on night lockdown and your apps lock overnight, at the times you set.
 
@@ -391,9 +391,9 @@ Line under the badge:
 
 Links:
 
-> Privacy policy · Delete your account · Source on GitHub
+> Privacy policy · Delete your account
 
-"Source on GitHub" stays only if the owner says so (For the owner, question 1).
+The "Source on GitHub" link was dropped (owner, For the owner, question 1).
 
 *Sources: as in Hero and How it works.*
 
@@ -436,8 +436,8 @@ site text above.
 - Footer "No accounts" and "Private by default" (audit #46).
 - Meta and OG "Android beta" wording (audit #2, #4).
 
-Not removed here: the `kept-0.1.0-beta.apk` file itself stays in kept-site unless the owner
-answers question 2 with "delete".
+Also removed: #311 deletes the `kept-0.1.0-beta.apk` file from kept-site (owner, For the owner,
+question 2).
 
 ## For the owner
 
@@ -451,8 +451,8 @@ Answer each on the PR; the recommendation is what #311 builds if you agree.
    the old URL return 404. *Recommendation: delete it.* Nothing on the new page links to it, and
    anyone holding the old link should get the Play listing, not a build from October.
    Answered (owner, 7 Dec 2026): delete it.
-3. **Add the weekly goals and night lockdown line to How it works** (the "Optional line under the
-   steps" above), or leave them to the Play listing? *Recommendation: add it.* It's one short
+3. **Add the weekly goals and night lockdown line to How it works** (the "Line under the steps"
+   above), or leave them to the Play listing? *Recommendation: add it.* It's one short
    paragraph, and both are reasons to install that the three steps don't cover.
    Answered (owner, 7 Dec 2026): add it.
 4. **Is KEPT free on Play?** The copy says "Free on Google Play" in four places. The app has no
