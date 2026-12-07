@@ -137,14 +137,16 @@ nothing.
   Dev, QA and emulator builds are signed with the upload or debug key, never Play's, so only a
   Play-installed build proves the app signing certificates are registered (section 1).
 
-## 7. Upload 2.2
+## 7. Upload a release
 
-The owner does this; it needs the upload keystore and Play Console access, neither of which is in
-the repo. The assets are prepared in `docs/play/` (issue #247; 2.1 was issue #185, 2.0.1 issue
+These steps apply to every release. The owner does the Play Console steps; they need the upload
+keystore and Play Console access, neither of which is in the repo. Each release's assets are
+prepared in `docs/play/` on its release issue (2.2 was issue #247, 2.1 issue #185, 2.0.1 issue
 #161).
 
-1. Check `app/build.gradle.kts` says `versionName = "2.2"` and `versionCode = 8`, higher than
-   any code already uploaded.
+1. Check `versionName` and `versionCode` in `app/build.gradle.kts` are the new release's, and
+   that `versionCode` is higher than any code already uploaded to any track (for example 2.2 was
+   `versionName = "2.2"`, `versionCode = 8`). Play accepts one bundle per `versionCode`.
 2. Put `keystore.properties` (from `keystore.properties.example`) in the repository root, beside
    `settings.gradle.kts` (the build reads `rootProject.file("keystore.properties")`), and the
    machine's `.env` beside it (without it the bundle ships with analytics silently off, §6), then
@@ -158,15 +160,27 @@ the repo. The assets are prepared in `docs/play/` (issue #247; 2.1 was issue #18
    - A missing or misplaced `keystore.properties` builds an unsigned bundle **silently**. Gradle's
      "release signing is only partly configured" warning appears only when some keys are set,
      so no warning does not mean the bundle is signed; `jarsigner -verify` is the check.
-3. Walk the minified build on a device first (§6). For 2.2 that includes onboarding with a habit
-   set to some days a week, the promise screen (onboarding, and Settings → add and edit), Home
-   with a weekly goal, Settings → Your promises with a habit switched to weekly and back, the
-   shutdown sliders, the lock screen, the weekly lock screen, night lockdown and the recap. Also
-   install 2.2 over a 2.1 install and check the habits, goals and streak survive (database 8 to
-   10).
-4. Play Console → Test and release → pick a track (internal testing first, then production) →
-   Create new release → upload the `.aab`. Paste the release notes from
-   `docs/play/release-notes-2.2.md` into `<en-US>`.
+3. Walk the minified build on a device first (§6). The standard walk, for every release:
+   - onboarding end to end, once with **Sign in with Google** and once with **Skip**
+   - the lock screen over another app
+   - Break the lock
+   - a kept day
+   - Rate KEPT
+   - Leave KEPT? with **Stay** and with **Leave**
+   - Settings → Your promises
+   - night lockdown
+   - History
+   - Settings → Delete account
+   - an upgrade install: install the previous release's build (same signing key), add habits and
+     goals, then install the new build over it and check the habits, goals and streak survive.
+     If the release bumps the `KeptDatabase` version, this is also the migration check.
+
+   Add whatever the release itself changes. For example, 2.2 also walked a habit set to some days
+   a week, the promise screen, Home with a weekly goal, the weekly lock screen and the recap.
+4. Play Console → Test and release → Internal testing → Create new release → upload the `.aab`.
+   Paste the release notes from `docs/play/release-notes-<version>.md` (for example
+   `release-notes-2.2.md`) into `<en-US>`. Internal testing comes first so the Play-installed
+   sign-in check (§6) runs on the uploaded bytes.
 5. Play Console → Grow users → Store presence → Main store listing:
    - Phone screenshots: delete the old ones and upload the eight in `docs/play/screenshots/`, in
      file-name order: `01-habits-first.png`, `02-pick-your-habits.png`, `03-today.png`,
@@ -177,6 +191,19 @@ the repo. The assets are prepared in `docs/play/` (issue #247; 2.1 was issue #18
    - Short and full description: paste from `docs/growth/PLAY-LISTING.md` once you approve it.
    - App icon (`docs/play/icon-512.png`) and feature graphic (`docs/play/feature-graphic.png`)
      are unchanged since 2.0.1; leave them unless the listing shows older ones.
-6. The permission declarations (§2), the demo video (§3) and the data safety form (§4) need no
-   change for 2.2: no new permission and no new data type.
+6. Check whether the permission declarations (§2), the demo video (§3) and the data safety
+   form (§4) need a change: they do when the release adds a permission or collects a new data
+   type. For example, 2.2 needed none.
 7. Save, send the changes for review, and roll the release out.
+8. Production: promote the build that passed the walk and the Play-installed check. Do not upload
+   a new bundle. In the internal (or closed) testing release, use **Promote release** →
+   **Production**, or in Production → Create new release, add it from the library. The
+   `versionCode` shown must be the one the walk ran on. Paste the same release notes.
+   - Production → Countries/regions must list exactly **United States** and **India** (owner
+     decision on #299, 7 Dec 2026). The first production release starts with no countries, so
+     add them before rolling out, and check the list again on every later release.
+   - Roll out to **100%** of users, with no staged rollout (owner decision on #299, 7 Dec 2026).
+     Play offers a staged percentage at this step. A later release may use one, but only when
+     the owner chooses it for that release. Without that decision, the rollout is 100%.
+9. Record what shipped: a comment `Production build: <short SHA>, <versionName> (<versionCode>)`
+   on the release issue, where the SHA is the commit the bundle was built from.
