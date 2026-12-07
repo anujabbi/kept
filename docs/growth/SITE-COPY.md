@@ -299,9 +299,9 @@ Points:
 
 > **Sign-in is optional.** Skip it and KEPT works exactly the same. If you sign in, KEPT stores your email, your name and an account ID. Nothing else.
 
-> **Your habits are yours.** Your habits, check-ins, photos and streak never leave your phone.
+> **Your habits are yours.** Your habit names, your check-in history and your photos are stored only on your phone. They are never uploaded.
 
-> **Usage data you can turn off.** Anonymous usage data helps me improve KEPT. It never includes your name, your email or which apps you use. Turn it off any time in Settings.
+> **Usage data you can turn off.** Anonymous usage data helps me improve KEPT: counts like how many habits you have, that one was ticked, and how long your streak is. It never includes your name, your email, a habit's name or which apps you use. It's on until you turn it off in Settings.
 
 > **Delete your account any time.** In the app, go to Settings → Delete account. Without the app, follow the steps at kepthabits.app/delete-account.
 
@@ -313,7 +313,7 @@ Links:
 this line **must match #303** once it is); "Skip it and KEPT works exactly the same.",
 `core/domain/AccountCopy.kt` `STEP_LINE`; email, name and account ID, PP lines 14 to 15 and 25
 and `core/data/account/SupabaseAccountRepository.kt` (email and display name); habits, check-ins,
-photos and streak stay on the phone, PP line 27, `AccountCopy.kt` `FACT_PHONE` and PL line 78;
+photos and check-in history stored only on the phone, PP lines 44 to 56 and `core/ui/PhotoProof.kt`; the streak is **not** claimed to stay on the phone, because usage data sends it (`core/data/RolloverRunner.kt` lines 150 to 155, the `rollover` event's `streak`; `core/analytics/AnalyticsInitializer.kt` lines 45 to 50 register `habit_count` and `streak` on every event; `core/data/HabitActions.kt` line 59 sends `habit_completed` on each tick, never the title), PP lines 71 to 95;
 usage data, `core/domain/SettingsLayout.kt` `ANALYTICS` and `ANALYTICS_HINT` ("No name, no email,
 never which apps you use."), `core/data/prefs/KeptPreferences.kt` (on by default, can be turned
 off) and PL line 79; Delete account, `AccountCopy.kt` `DELETE` and PP lines 33 to 37.*
@@ -335,7 +335,7 @@ Heading:
 
 > Do I need an account?
 
-> No. KEPT works fully without one. Signing in with Google is optional; it stores your email, your name and an account ID, and your habits stay on your phone either way.
+> No. KEPT works fully without one. Signing in with Google is optional; it stores your email, your name and an account ID. Either way, your habit names, check-in history and photos stay on your phone.
 
 **Q2**
 
@@ -367,7 +367,7 @@ Heading:
 
 > On Google Play, in the United States and India, for phones running Android 8.0 or newer.
 
-*Sources: Q1, as in Privacy; Q2, PL line 38 and `core/domain/Allowlist.kt`; Q3, PL lines 71 to 74,
+*Sources: Q1, as in Privacy (habit names, check-in history and photos only, not the streak); Q2, PL line 38 and `core/domain/Allowlist.kt`; Q3, PL lines 71 to 74,
 `core/domain/BreakLayout.kt`, `core/domain/Rules.kt` `BreakCap`; Q4, PL lines 82 to 86 and
 `app/src/main/AndroidManifest.xml` (`PACKAGE_USAGE_STATS`, `SYSTEM_ALERT_WINDOW`); Q5, PL line 80;
 Q6, owner decision on #299 and #303 (US and India), `app/build.gradle.kts` `minSdk = 26`.*
