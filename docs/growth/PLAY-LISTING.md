@@ -90,22 +90,28 @@ Privacy policy: https://kepthabits.app/privacy-policy.html
 ## Graphics
 
 All in `docs/play/`, rendered from the real Daybreak screens on `main` (issue #161; the
-screenshots were refreshed for 2.1 in issue #185 and for 2.2 in issue #247, framed with `scripts/play-screenshots.py`).
+screenshots were refreshed for 2.1 in issue #185, for 2.2 in issue #247 and for 2.3 in issue #306,
+framed with `scripts/play-screenshots.py`).
 
 - **App icon:** `docs/play/icon-512.png` (512 × 512, merged in #156).
 - **Feature graphic:** `docs/play/feature-graphic.png` (1024 × 500, no alpha): the dawn sky, Sprig
-  and "KEPT / Habits first. Phone after.", with nothing important near the edges.
+  and "KEPT / Habits first. Phone after.", with nothing important near the edges. Unchanged for
+  2.3: it still matches the 2.3 welcome screen.
 - **Phone screenshots:** `docs/play/screenshots/`, eight 1080 × 1920 PNGs (24-bit, no alpha), in
-  this order. Captions are drafts; change them in the PR or ask for a re-render.
-  1. `01-home.png` — "Your apps wait until your habits are done" (Home with a weekly goal card, 2.2)
-  2. `02-lock-screen.png` — "Tick habits right on the lock screen"
-  3. `03-weekly-lock.png` — "Weekly goals lock only when you can't skip" (the session's amount, 2.2)
-  4. `04-night-lockdown.png` — "Apps lock overnight, at the times you set"
-  5. `05-break-the-lock.png` — "Breaking the lock costs something"
-  6. `06-promise-kept.png` — "Keep your promise, grow Sprig"
-  7. `07-every-day-or-weekly.png` — "Every day, or some days a week" (onboarding's first step, 2.2;
-     replaces `07-recap.png`)
-  8. `08-sprig-collection.png` — "Seven forms, from Sprig to Celestial"
+  this order. Captions are drafts for the owner (#306); change them in the PR or ask for a re-render.
+  1. `01-habits-first.png` — "My phone came first. / Now my habits do." (onboarding welcome)
+  2. `02-pick-your-promises.png` — "Pick your promises: / every day or weekly" (onboarding habits
+     step: Exercise 4 days a week, Read every day)
+  3. `03-lock-window.png` — "You pick when / the lock runs" (onboarding lock window, 7:00 am to
+     9:00 pm)
+  4. `04-lock-screen.png` — "Reach for an app, / find your habits first" (the habits lock over
+     Chrome, 1 of 2 done)
+  5. `05-today.png` — "Tick off today's / promises as you go" (Home: one to go, a weekly Swim goal)
+  6. `06-apps-open.png` — "All done? / Your apps open." (the lock after the last habit: "Chrome is
+     open.")
+  7. `07-sprig-grows.png` — "Keep your streak, / watch Sprig grow" (the Sprig tab at day 12, Bloom)
+  8. `08-optional-account.png` — "No account needed. / Sign-in is optional." (onboarding's
+     optional Sign in with Google step)
 
 ## Other listing fields
 

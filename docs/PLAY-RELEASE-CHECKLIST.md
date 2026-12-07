@@ -169,9 +169,11 @@ the repo. The assets are prepared in `docs/play/` (issue #247; 2.1 was issue #18
    `docs/play/release-notes-2.2.md` into `<en-US>`.
 5. Play Console → Grow users → Store presence → Main store listing:
    - Phone screenshots: delete the old ones and upload the eight in `docs/play/screenshots/`, in
-     file-name order. For 2.2, `01-home.png` (the roomier Home) and `03-weekly-lock.png` (the
-     session's amount) are re-rendered, and `07-every-day-or-weekly.png` (onboarding's first
-     step) replaces `07-recap.png`. The other five are unchanged since 2.1.
+     file-name order: `01-habits-first.png`, `02-pick-your-promises.png`, `03-lock-window.png`,
+     `04-lock-screen.png`, `05-today.png`, `06-apps-open.png`, `07-sprig-grows.png`,
+     `08-optional-account.png`. All eight were re-rendered for 2.3 (#306) and replace the 2.2 set;
+     captions and order are in `docs/growth/PLAY-LISTING.md` "Graphics". Upload only the set the
+     owner approved on #306.
    - Short and full description: paste from `docs/growth/PLAY-LISTING.md` once you approve it.
    - App icon (`docs/play/icon-512.png`) and feature graphic (`docs/play/feature-graphic.png`)
      are unchanged since 2.0.1; leave them unless the listing shows older ones.
