@@ -184,10 +184,13 @@ No `AccessibilityService` is used.
 
 ## Privacy
 
-There is no account and no parent dashboard. Your habits, photo check-ins, streak and history are
-stored only in the app's private storage and are never uploaded. The lock reads the *package name*
-of the app in front (usage access) and nothing inside it; that package name is never stored and
-never sent anywhere. There is no account, no sharing and nobody else to see any of it.
+An account is optional and there is no parent dashboard. KEPT works fully signed out; if you sign
+in with Google (Settings), KEPT stores one profile row with your email, name and an account ID, in
+a database hosted by **Supabase**, which processes it for us. Settings → Delete account removes it.
+Your habit names, check-ins, photos and history are stored only in the app's private storage and
+are never uploaded, and none of them is part of the account. The lock reads the *package name* of
+the app in front (usage access) and nothing inside it; that package name is never stored and never
+sent anywhere. There is no sharing and nobody else to see any of it.
 
 Anonymous usage analytics and crash reports do go to PostHog (US cloud) under a random anonymous
 ID: onboarding steps, lock shown/broken, habit completed, reminders, settings changes and service
@@ -196,7 +199,7 @@ health. KEPT never calls `identify`, session replay is off, and no habit title, 
 the give-up time, and the exception events carry nothing at all. `AnalyticsPropertyNamesTest` scans
 `app/src/main` and fails the build if a property named `package`, `blocked_package` or anything
 ending in `_package` ever reaches a capture. **Settings → Privacy → "Send anonymous usage data"**
-turns it all off.
+turns it all off. Events do carry the streak length and the number of habits, never their names.
 
 The full text is `docs/privacy-policy.md` (and `docs/privacy-policy.html` for GitHub Pages);
 `docs/PLAY-RELEASE-CHECKLIST.md` lists what Play needs before release.

@@ -1,6 +1,7 @@
 # KEPT organic drafts — 2026-09-30 (for Anuj approval)
 
 **Status:** Draft only. Do not publish until Anuj approves each item.  
+**Out of date (7 Dec 2026, #303):** written before 2.3. "No account" and "1–4 habits" are no longer true; check `docs/growth/PLAY-LISTING.md` "Do not claim" before reusing any line.  
 **Aligned to:** App manager product brief + KEPT Research brief (2026-09-30) + `docs/growth/ZERO-BUDGET-LAUNCH.md`.
 
 **Framing:**

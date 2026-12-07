@@ -6,7 +6,8 @@ already have.** Creativity over spend.
 ## Product one-liner
 
 KEPT locks every app on your phone until today's habits are done. Sprig evolves
-with your streak. No account, no parent dashboard, privacy-first.
+with your streak. No account needed (Google sign-in is optional), no parent dashboard,
+privacy-first.
 
 ## North-star (v1)
 
@@ -48,5 +49,6 @@ still on the user's phone; there is no parental-control surface.
 ## What we will not do
 
 - Buy installs or fake reviews
-- Collect emails without a clear reason (no account today)
+- Collect emails without a clear reason (the account is optional, and its email is used only to
+  run the account, never for marketing)
 - Promise parental controls we do not ship
