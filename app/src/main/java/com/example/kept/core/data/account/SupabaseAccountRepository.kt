@@ -104,6 +104,16 @@ class SupabaseAccountRepository(
         forgetGoogleChoice()
     }
 
+    override suspend fun clearOnPhone() {
+        try {
+            client?.auth?.clearSession()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not clear the restored session on the phone", e)
+        }
+    }
+
     private suspend fun forgetGoogleChoice() {
         try {
             tokens.clear()

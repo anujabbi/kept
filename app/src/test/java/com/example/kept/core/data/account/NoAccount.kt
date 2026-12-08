@@ -10,4 +10,5 @@ object NoAccount : AccountRepository {
     override suspend fun signInWithGoogle(activityContext: Context): SignInResult = SignInResult.Failed()
     override suspend fun signOut() = Unit
     override suspend fun deleteAccount(): DeleteResult = DeleteResult.Failed()
+    override suspend fun clearOnPhone() = Unit
 }

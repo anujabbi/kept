@@ -149,6 +149,7 @@ interface GalleryDao {
     @Insert suspend fun insert(e: GalleryEntryEntity): Long
     @Query("UPDATE gallery SET seen = 1 WHERE id = :id") suspend fun markSeen(id: Long)
     @Query("UPDATE gallery SET seen = 1") suspend fun markAllSeen()
+    @Query("SELECT COUNT(*) FROM gallery") suspend fun count(): Int
     @Query("DELETE FROM gallery") suspend fun clear()
 }
 

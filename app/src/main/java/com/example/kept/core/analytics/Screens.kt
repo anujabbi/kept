@@ -21,6 +21,8 @@ object Screens {
     const val PERMISSIONS = "Permissions"
     const val HISTORY = "History"
     const val REVEAL = "Reveal"
+    /** The question after Android restored a backup (#319). */
+    const val RESTORE = "Restore"
 
     /** Not in the nav graph: `LockActivity` and the overlay above it are their own surfaces. */
     const val LOCK = "Lock"

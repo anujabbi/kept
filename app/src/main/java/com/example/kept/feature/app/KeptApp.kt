@@ -36,6 +36,7 @@ import com.example.kept.feature.gallery.GalleryScreen
 import com.example.kept.feature.home.HomeScreen
 import com.example.kept.feature.onboarding.OnboardingScreen
 import com.example.kept.feature.recap.RecapScreen
+import com.example.kept.feature.restore.RestoreScreen
 import com.example.kept.feature.settings.ExceptionsScreen
 import com.example.kept.feature.settings.HabitEditScreen
 import com.example.kept.feature.settings.WeeklyGoalEditScreen
@@ -60,6 +61,8 @@ object Routes {
     const val PERMISSIONS = "permissions"
     const val HISTORY = "history"
     const val REVEAL = "reveal/{galleryId}"
+    /** "Welcome back." after Android restored a backup (#319). No tab bar, before any other screen. */
+    const val RESTORE = "restore"
 
     fun recap(date: String) = "recap/$date"
     fun reveal(id: Long) = "reveal/$id"
@@ -88,6 +91,7 @@ fun screenNameFor(route: String?): String? = when (route) {
     Routes.PERMISSIONS -> Screens.PERMISSIONS
     Routes.HISTORY -> Screens.HISTORY
     Routes.REVEAL -> Screens.REVEAL
+    Routes.RESTORE -> Screens.RESTORE
     else -> null
 }
 
@@ -131,7 +135,13 @@ private val tabRoutes = mapOf(
 )
 
 @Composable
-fun KeptApp(startDestination: String, pendingRoute: String?, consumeRoute: () -> Unit, analytics: Analytics) {
+fun KeptApp(
+    startDestination: String,
+    pendingRoute: String?,
+    consumeRoute: () -> Unit,
+    analytics: Analytics,
+    onRestoreSettled: () -> Unit = {},
+) {
     val nav = rememberNavController()
     val c = KeptTheme.colors
     val backStack by nav.currentBackStackEntryAsState()
@@ -168,6 +178,13 @@ fun KeptApp(startDestination: String, pendingRoute: String?, consumeRoute: () ->
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f)) {
                 NavHost(nav, startDestination = startDestination) {
+                    composable(Routes.RESTORE) {
+                        RestoreScreen(onChosen = { next ->
+                            nav.navigate(routeFor(next)) { popUpTo(Routes.RESTORE) { inclusive = true } }
+                            // The lock, rollover and reminders were held back while the question showed.
+                            onRestoreSettled()
+                        })
+                    }
                     composable(Routes.ONBOARDING) {
                         OnboardingScreen(onDone = { nav.navigate(Routes.HOME) { popUpTo(Routes.ONBOARDING) { inclusive = true } } })
                     }
@@ -240,7 +257,7 @@ fun KeptApp(startDestination: String, pendingRoute: String?, consumeRoute: () ->
         // Above the nav graph and the bottom bar: the celebration is a full-screen moment, and it
         // must be able to cover whichever tab is open when the day is finished (issue #9). Kept out
         // of HomeScreen, which is long enough already.
-        if (currentRoute != Routes.ONBOARDING) {
+        if (currentRoute != Routes.ONBOARDING && currentRoute != Routes.RESTORE) {
             CelebrationHost(celebration, onCarriedOn = {
                 // The evolve moment may still be up under the celebration: then this one waits.
                 val evolveUp = nav.currentBackStackEntry?.destination?.route == Routes.REVEAL

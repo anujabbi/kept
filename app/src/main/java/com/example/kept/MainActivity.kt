@@ -37,7 +37,13 @@ class MainActivity : ComponentActivity() {
                 start?.let { s ->
                     // Re-create the nav graph if the start destination changes (e.g. after seeding).
                     androidx.compose.runtime.key(s) {
-                        KeptApp(startDestination = s, pendingRoute = pendingRoute, consumeRoute = { pendingRoute = null }, analytics = analytics)
+                        KeptApp(
+                            startDestination = s,
+                            pendingRoute = pendingRoute,
+                            consumeRoute = { pendingRoute = null },
+                            analytics = analytics,
+                            onRestoreSettled = vm::onResume,
+                        )
                     }
                 }
             }
