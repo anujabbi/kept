@@ -8,6 +8,10 @@ import com.example.kept.core.data.DayCompletionReactor
 import com.example.kept.core.data.ForegroundSignal
 import com.example.kept.core.data.RecapNotifier
 import com.example.kept.core.data.db.KeptDatabase
+import com.example.kept.core.data.LocalDataWiper
+import com.example.kept.core.data.RestoreGate
+import com.example.kept.core.data.prefs.KeptPreferences
+import com.example.kept.core.data.account.AccountRepository
 import com.example.kept.core.data.db.ALL_MIGRATIONS
 import com.example.kept.core.notify.KeptNotifications
 import com.example.kept.core.notify.NotificationDayCompletion
@@ -78,6 +82,14 @@ object AppModule {
     @Provides fun weeklyGoalDao(db: KeptDatabase) = db.weeklyGoalDao()
     @Provides fun weeklyGoalEntryDao(db: KeptDatabase) = db.weeklyGoalEntryDao()
     @Provides fun promiseDao(db: KeptDatabase) = db.promiseDao()
+
+    /** The note [com.example.kept.core.data.KeptBackupAgent] leaves after a restore (#319). */
+    @Provides @Singleton
+    fun restoreGate(@ApplicationContext ctx: Context): RestoreGate = RestoreGate(ctx.noBackupFilesDir)
+
+    @Provides
+    fun localDataWiper(@ApplicationContext ctx: Context, db: KeptDatabase, prefs: KeptPreferences, account: AccountRepository): LocalDataWiper =
+        LocalDataWiper(db, prefs, account, ctx.filesDir)
 
     @Provides @Singleton
     fun recapNotifier(n: KeptNotifications): RecapNotifier = RecapNotifier { summary, unlocks -> n.recap(summary, unlocks) }

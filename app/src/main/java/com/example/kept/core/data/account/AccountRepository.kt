@@ -81,6 +81,12 @@ interface AccountRepository {
      * throws (except cancellation).
      */
     suspend fun deleteAccount(): DeleteResult
+
+    /**
+     * Forgets a session on the phone only, with no server call (#319): "Start fresh" after Android
+     * restored a backup that held a sign-in. Never throws (except cancellation).
+     */
+    suspend fun clearOnPhone()
 }
 
 /** What the account sheet gave back. */

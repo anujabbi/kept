@@ -2009,3 +2009,14 @@ The kickoff Q&A answers are recorded first; everything after was decided during 
   out promising "less screen time or any other result". The owner chose "Less doomscrolling. More
   habits kept." for the first screenshot in his review on #306 (7 Dec 2026), and it is used word
   for word. The listing text still makes no result claim.
+- **A restore is detected by the backup agent's `onRestoreFinished` (#319).** `KeptBackupAgent`
+  (manifest `backupAgent`, `fullBackupOnly="true"`, so Auto Backup backs up and restores the same
+  files as before) writes `restored` into `noBackupFilesDir` when Android finishes restoring KEPT,
+  and Android never backs up or restores that folder. Proved on the `kept_api35` emulator before
+  the screen was built: `bmgr backupnow`, uninstall, install, and `run-as ls no_backup` showed the
+  file, written by `restoreAtInstall` before first launch. The planner's fallback (data present,
+  no marker, `firstInstallTime == lastUpdateTime`) was not needed. The issue's own sketch (data
+  present, no install marker) was not used because every 2.3 (9) install has data and no marker,
+  so it cannot tell an update from a restore. An update runs no restore, writes no file, and is
+  never asked. A restore that brought back no active habit and an unfinished onboarding clears the
+  note and opens onboarding without asking.

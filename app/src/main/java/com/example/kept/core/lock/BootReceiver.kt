@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import com.example.kept.core.data.RestoreGate
 import com.example.kept.core.data.prefs.KeptPreferences
 import com.example.kept.core.work.WorkScheduler
 import dagger.hilt.EntryPoint
@@ -26,6 +27,7 @@ class BootReceiver : BroadcastReceiver() {
     interface Deps {
         fun prefs(): KeptPreferences
         fun scheduler(): WorkScheduler
+        fun restoreGate(): RestoreGate
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -38,7 +40,8 @@ class BootReceiver : BroadcastReceiver() {
                 // during boot — the one moment KEPT has no user watching and no way to recover.
                 runCatching {
                     val prefs = deps.prefs()
-                    if (prefs.currentSettings().onboardingDone) {
+                    // Not while the restore question is open (#319): restored habits wait for a choice.
+                    if (!deps.restoreGate().isPending() && prefs.currentSettings().onboardingDone) {
                         // No heartbeat write here either (issue #2). Only the service may claim the
                         // lock is being enforced, and it writes one within a second of starting. The
                         // time the phone was off cannot be mistaken for a gap on its own now: with no
