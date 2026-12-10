@@ -7,9 +7,14 @@
 # Default AVD is kept_api35 (set AVD to override). Uses the same SDK lookup as verify.sh.
 set -euo pipefail
 
-SDK="${ANDROID_HOME:-$LOCALAPPDATA/Android/Sdk}"
-ADB="$SDK/platform-tools/adb.exe"
-EMU="$SDK/emulator/emulator.exe"
+# SDK lookup: ANDROID_HOME wins; otherwise the platform default. Windows binaries carry .exe.
+case "$(uname -s)" in
+  Darwin) SDK="${ANDROID_HOME:-$HOME/Library/Android/sdk}"; EXE="" ;;
+  Linux)  SDK="${ANDROID_HOME:-$HOME/Android/Sdk}"; EXE="" ;;
+  *)      SDK="${ANDROID_HOME:-${LOCALAPPDATA:-}/Android/Sdk}"; EXE=".exe" ;;
+esac
+ADB="$SDK/platform-tools/adb$EXE"
+EMU="$SDK/emulator/emulator$EXE"
 AVD="${2:-${AVD:-kept_api35}}"
 BOOT_TIMEOUT="${BOOT_TIMEOUT:-180}"
 
