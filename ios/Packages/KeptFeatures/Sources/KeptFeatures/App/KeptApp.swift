@@ -1,6 +1,6 @@
 // Port of the `KeptApp` composable in feature/app/KeptApp.kt and of what MainActivity does around
-// it: pick the start, show the three tabs with what is pushed above them, the tab bar, and the
-// celebration over everything.
+// it: pick the start (the restore question, onboarding or the tabs), show the three tabs with
+// what is pushed above them, the tab bar, and the celebration over everything.
 
 import KeptAnalytics
 import KeptCore
@@ -16,6 +16,11 @@ public struct KeptApp: View {
     private let due: Int?
 
     @State private var vm: AppViewModel
+    /// The shell's, not the host's, so the review ask after the evolve moment can tell whether
+    /// the celebration is still up (#270).
+    @State private var celebration: CelebrationViewModel
+    /// The first screen is up: from here a change of start screen is a move between two screens.
+    @State private var started = false
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.localReduceMotion) private var reduceMotion
 
@@ -28,20 +33,37 @@ public struct KeptApp: View {
         self.lockFrom = lockFrom
         self.due = due
         _vm = State(initialValue: AppViewModel(deps: deps))
+        _celebration = State(initialValue: CelebrationViewModel(deps: deps))
     }
 
     public var body: some View {
         ZStack {
             DaybreakColors.cream.ignoresSafeArea()
             switch vm.startDestination {
+            case .restore:
+                // "Welcome back." (#319): before anything else, with no tab bar and no
+                // celebration over it.
+                RestoreScreen(deps: deps, onChosen: { next in Task { await vm.restoreSettled(next) } })
+                    .onAppear { report(.restore) }
+                    .transition(.opacity)
+                    .zIndex(1)
             case .onboarding:
                 OnboardingScreen(deps: deps, onDone: { vm.onboardingDone() })
+                    .transition(.opacity)
+                    .zIndex(1)
             case .none:
                 EmptyView()
             default:
-                tabs
+                tabs.transition(.opacity).zIndex(1)
             }
         }
+        // Leaving the restore question or onboarding is a move between two destinations on
+        // Android, which its NavHost fades: one out and the other in, together. The first screen
+        // is not a move, so it just appears. Each screen says where it is in the stack because a
+        // view that is leaving a ZStack is otherwise drawn under everything, the cream included,
+        // and would vanish at once instead of fading.
+        .animation(started ? keptTween(reduceMotion: reduceMotion, durationMillis: Self.startSwapMs) : nil, value: vm.startDestination)
+        .onChange(of: vm.startDestination) { started = true }
         .task {
             if lockFrom != nil || due != nil { await vm.setLockWindow(from: lockFrom ?? -1, due: due ?? -1) }
             if seed { await vm.seedDemo() } else { await vm.start() }
@@ -50,6 +72,9 @@ public struct KeptApp: View {
             if phase == .active { Task { await vm.onResume() } }
         }
     }
+
+    /// Navigation Compose's default fade between destinations (2.8: `tween(700)`).
+    private static let startSwapMs = 700
 
     /// Everything after onboarding.
     private var tabs: some View {
@@ -73,7 +98,10 @@ public struct KeptApp: View {
             .animation(keptTween(reduceMotion: reduceMotion, durationMillis: 220), value: nav.showBar)
             // Above the tabs and the bar: the celebration is a full-screen moment, and it must be
             // able to cover whichever tab is open when the day is finished (issue #9).
-            CelebrationHost(deps: deps)
+            CelebrationHost(vm: celebration, onCarriedOn: {
+                // The evolve moment may still be up under the celebration: then this one waits.
+                askForReview(ReviewPrompt.keptDay, overlayShowing: nav.current == .reveal)
+            })
             // The Locked screen covers everything, as Android's lock activity does. It is a layer
             // here, not a system presentation, so its sky can still set the status bar's colour.
             if nav.lockedShown {
@@ -90,6 +118,16 @@ public struct KeptApp: View {
 
     private func report(_ route: RoutePattern) {
         if let name = screenNameFor(route) { deps.analytics.screen(name: name) }
+    }
+
+    /// The review ask (#270) after a moment is carried on from; see `ReviewPrompter`. Android asks
+    /// whether its own activity is resumed, which the lock screen and a break in front of it end.
+    /// Here the Locked screen (and the break on it) is a layer over the tabs, so KEPT is covered
+    /// while that layer is up or while KEPT is not the app in front.
+    private func askForReview(_ moment: String?, overlayShowing: Bool) {
+        let covered = nav.lockedShown || scenePhase != .active
+        let prompter = deps.reviewPrompter
+        Task { await prompter.ask(moment: moment, covered: covered, overlayShowing: overlayShowing) }
     }
 
     private func stack(_ path: Binding<[Route]>, @ViewBuilder root: () -> some View) -> some View {
@@ -162,7 +200,10 @@ public struct KeptApp: View {
             HistoryScreen(deps: deps, onBack: { nav.popFrom(.history) }, onOpenRecap: { nav.navigateFrom(from: .history, to: .recap(date: $0)) })
         case .reveal(let galleryId):
             // "Sprig is now {Form}" (issue #130) replaces the old reveal, at the same moment.
-            SprigEvolvesScreen(deps: deps, galleryId: galleryId, onClose: { nav.popFrom(.reveal) })
+            SprigEvolvesScreen(
+                deps: deps, galleryId: galleryId, onClose: { nav.popFrom(.reveal) },
+                onCarriedOn: { form in askForReview(ReviewPrompt.formKey(form), overlayShowing: celebration.showing) }
+            )
         }
     }
 }

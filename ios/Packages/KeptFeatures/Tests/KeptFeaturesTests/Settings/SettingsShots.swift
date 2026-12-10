@@ -168,8 +168,11 @@ let nightRows = ["settings_night_start", "settings_night_end"]
 /// Every row tag on the Settings tab, top to bottom.
 let settingsRows = [
     "settings_promises", "settings_lock_from", "settings_give_up", "settings_exceptions_row",
-    "settings_break", "settings_permissions_row", "settings_history",
+    "settings_break", "settings_permissions_row", "settings_history", "settings_rate",
 ]
+
+/// Rows with a title and a chevron but no value (#270).
+let valuelessRows: Set<String> = ["settings_rate"]
 
 /// Renders and fit checks of Settings and its pages for one screen size; `prefix` names it.
 @MainActor

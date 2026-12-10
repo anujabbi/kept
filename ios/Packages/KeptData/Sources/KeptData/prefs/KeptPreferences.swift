@@ -110,6 +110,8 @@ public struct KeptPreferences: Sendable {
         static let nightFrom = "night_from_minute"
         static let nightUntil = "night_until_minute"
         static let mustDoNotified = "weekly_must_do_notified"
+        static let reviewAsked = "review_moments_asked"
+        static let installMarked = "install_marked"
 
         static let level = "sprig_level"
         static let streak = "sprig_streak"
@@ -170,9 +172,35 @@ public struct KeptPreferences: Sendable {
         try await database.write { try Self.updateSprig($0, block) }
     }
 
-    /// Test helper: wipe everything.
+    /// Wipes everything: "Start fresh" after a restore (#319, `LocalDataWiper`), and tests.
     public func clearAll() async throws {
         try await database.write { try $0.execute(sql: "DELETE FROM preferences") }
+    }
+
+    /// The moments that have already asked the App Store for a review (#270, `ReviewPrompt` keys).
+    /// Not part of `Settings`: nothing shows it.
+    public func reviewMomentsAsked() async throws -> Set<String> {
+        try await database.read { try Self.reviewMoments($0) }
+    }
+
+    /// Marks `moment` as asked; true only for the call that marked it, so two callers cannot both ask.
+    public func claimReviewMoment(_ moment: String) async throws -> Bool {
+        try await database.write { db in
+            var asked = try Self.reviewMoments(db)
+            guard asked.insert(moment).inserted else { return false }
+            try Self.set(db, K.reviewAsked, asked.sorted().joined(separator: "\n"))
+            return true
+        }
+    }
+
+    /// Whether a build that leaves an install mark has adopted this store (`RestoreGate`). It is
+    /// part of the store, so it travels with a backup, which the mark itself never does.
+    public func installMarked() async throws -> Bool {
+        try await database.read { try Self.bool(Self.values($0, [K.installMarked]), K.installMarked) ?? false }
+    }
+
+    public func setInstallMarked() async throws {
+        try await database.write { try Self.set($0, K.installMarked, true) }
     }
 
     /// The must-do notification's once-a-day marks (issue #165): weekly goal id to the ISO date it
@@ -276,6 +304,11 @@ public struct KeptPreferences: Sendable {
         try set(db, K.lastRollover, n.lastRolloverDate?.description)
         try set(db, K.wilted, n.wilted)
         try set(db, K.levelGranted, n.levelGrantedDate)
+    }
+
+    private static func reviewMoments(_ db: Database) throws -> Set<String> {
+        let stored = try string(values(db, [K.reviewAsked]), K.reviewAsked) ?? ""
+        return Set(stored.split(separator: "\n").map(String.init))
     }
 
     private static func mustDoMarks(_ db: Database) throws -> [Int: String] {

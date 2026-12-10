@@ -4,6 +4,7 @@
 // path, which is the same thing said the SwiftUI way.
 
 import KeptAnalytics
+import KeptCore
 import KeptUI
 import Observation
 
@@ -12,6 +13,9 @@ import Observation
 public enum RoutePattern: CaseIterable, Sendable {
     case onboarding, home, gallery, settings, recap, exceptions, promises
     case habitAdd, habitEdit, weeklyGoalAdd, weeklyGoalEdit, permissions, history, reveal
+    /// "Welcome back." after a backup brought KEPT's data back (#319). No tab bar, before any
+    /// other screen.
+    case restore
     /// iPhone only: Android's lock is a separate activity that reports its own screen view.
     case locked
 }
@@ -76,8 +80,18 @@ public func screenNameFor(_ route: RoutePattern?) -> String? {
     case .permissions: Screens.permissions
     case .history: Screens.history
     case .reveal: Screens.reveal
+    case .restore: Screens.restore
     case .locked: Screens.lock
     case .onboarding, nil: nil
+    }
+}
+
+/// The route for a `StartScreen`.
+public func routeFor(_ screen: StartScreen) -> RoutePattern {
+    switch screen {
+    case .restore: .restore
+    case .home: .home
+    case .onboarding: .onboarding
     }
 }
 

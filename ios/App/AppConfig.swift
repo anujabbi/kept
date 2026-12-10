@@ -9,6 +9,9 @@ struct AppConfig: Equatable, Sendable {
     var supabaseURL: URL?
     var supabasePublishableKey: String?
     var googleIOSClientID: String?
+    /// The app's number on the App Store, which "Rate KEPT" opens. Not a secret: it is in the
+    /// listing's address. Blank until the listing exists, and the row then opens nothing.
+    var appStoreID: String?
 
     init(infoDictionary: [String: Any]) {
         let values = infoDictionary["KeptConfig"] as? [String: Any] ?? [:]
@@ -21,6 +24,7 @@ struct AppConfig: Equatable, Sendable {
         supabaseURL = string("SupabaseURL").flatMap(URL.init(string:))
         supabasePublishableKey = string("SupabasePublishableKey")
         googleIOSClientID = string("GoogleIOSClientID")
+        appStoreID = string("AppStoreID")
     }
 
     static let current = AppConfig(infoDictionary: Bundle.main.infoDictionary ?? [:])

@@ -83,4 +83,11 @@ public enum IPhoneCopy {
     // MARK: Account
 
     public static let signInWithApple = "Sign in with Apple"
+
+    // MARK: The restore question ("Welcome back.")
+
+    /// Replaces "KEPT was on this phone before, and Android brought back what you had.". On an
+    /// iPhone the data comes back with an iCloud or computer backup, or a transfer from the old
+    /// iPhone, so it may be a new phone and no one system to name.
+    public static let restoreBody = "KEPT was on your iPhone before, and iOS brought back what you had."
 }

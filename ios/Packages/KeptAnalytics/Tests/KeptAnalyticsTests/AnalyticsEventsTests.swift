@@ -122,6 +122,7 @@ struct AnalyticsEventsTests {
         #expect(Screens.permissions == "Permissions")
         #expect(Screens.history == "History")
         #expect(Screens.reveal == "Reveal")
+        #expect(Screens.restore == "Restore")
         #expect(Screens.lock == "Lock")
         #expect(Screens.break == "Break")
         #expect(Screens.celebration == "Celebration")

@@ -107,10 +107,12 @@ struct CelebrationViewModelTests {
         try await LiveStage.whenClicksLand {
             let (store, habit) = try await oneHabit()
             var behind = 0
+            var carriedOn = 0
+            let vm = CelebrationViewModel(deps: store.deps)
             let stage = LiveStage {
                 ZStack {
                     Color.white.onTapGesture { behind += 1 }
-                    CelebrationHost(deps: store.deps)
+                    CelebrationHost(vm: vm, onCarriedOn: { carriedOn += 1 })
                 }
             }
             defer { stage.close() }
@@ -124,9 +126,13 @@ struct CelebrationViewModelTests {
             await stage.settle()
             try await stage.click(x: 200, y: 400)
             #expect(behind == 1, "the moment takes the tap")
+            // The carry on is heard once the moment is down (the review ask, #270).
+            #expect(carriedOn == 1)
+            #expect(!vm.showing)
             await stage.settle()
             try await stage.click(x: 200, y: 400)
             #expect(behind == 2, "carried on: the app behind is back")
+            #expect(carriedOn == 1, "and it is not heard again")
         }
     }
 

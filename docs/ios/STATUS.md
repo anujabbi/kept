@@ -8,6 +8,47 @@ and runs in the Simulator from onboarding to the nightly recap. What it has **no
 real iPhone: the lock is built on Apple's Screen Time, which does not work in the Simulator. That
 run, and real sign-in, are the owner's.
 
+## Caught up to Android 2.3.1 (2026-12-10)
+
+Android moved from 2.2 to 2.3.1 (`main` @ 0370ca8) after the port. What it gained, and where it
+stands on iPhone:
+
+| Android change | iPhone | Checked how |
+|---|---|---|
+| Delete account (#195) | Already in the port | Its tests; the delete and sign-out confirms drawn over the Android goldens. |
+| Rate KEPT: the review ask after the first kept day and each new Sprig form, and the Settings row (#270) | Ported, with Apple's review sheet and the App Store's write-a-review page | Android's tests ported; the Settings end drawn over the Android golden; in the Simulator, the sheet came up after "Promise kept." was carried on from, and the moment was recorded as asked. |
+| "Welcome back.": Start fresh or Restore what I had, after a backup is restored (#319) | Ported; a restore is detected differently (see `DECISIONS-IOS.md`) | Android's tests ported; the screen drawn at two widths and three text sizes and laid beside Android's; both choices walked in the Simulator against the Android emulator, recorded frame by frame. |
+| "Leave KEPT?" on Back (#273) | Not ported: an iPhone has no Back button | - |
+| The backup agent, R8 and the Play listing | Android only | - |
+
+Two things from this round only a real iPhone can show: whether the review sheet and the restore
+question behave on a device as they do in the Simulator, and open questions B1 and B2 in
+`DECISIONS-IOS.md` (a phone-to-phone transfer, and exceptions after a restore to another iPhone).
+To see the restore question without a backup: delete `install-mark` from the App Group container
+of a Simulator install that has habits, and open KEPT.
+
+## The App Store release: what it waits on (2026-12-10)
+
+In the repo and ready: 1.0 (1) builds in the Release configuration for a device; the icon, launch
+screen, privacy manifests and the export-compliance answer are in; Family Controls (Distribution)
+is granted on all four App IDs; the listing text, privacy answers and review notes are drafted in
+`APP-STORE-LISTING.md`.
+
+What stands between that and the store, in the order it blocks:
+
+1. **There is no App Store Connect record** (#266), so there is nowhere to upload to. Creating it
+   gives the app its Apple ID number, which goes into `APP_STORE_ID` in
+   `ios/Config/Base.xcconfig`. Until then "Rate KEPT" does nothing when tapped.
+2. **This Mac signs for development only.** An upload needs an Apple Distribution certificate and
+   App Store profiles for the four bundle IDs. Xcode makes them when the owner distributes an
+   archive from the Organizer; the TestFlight job in #266 would do it with an App Store Connect
+   API key.
+3. **There are no App Store screenshots.** One set at 6.9" (1320 × 2868) is required.
+4. **The listing is a draft.** The text, the age rating and the privacy answers are the owner's
+   to approve.
+5. **A risk at review:** deleting an account does not revoke the Sign in with Apple token (#265,
+   open question A2). Guideline 5.1.1(v) asks for it.
+
 ## By milestone
 
 | | Milestone | State | Checked how |
@@ -31,7 +72,8 @@ run, and real sign-in, are the owner's.
 3. **Answer the open questions** at the end of `DECISIONS-IOS.md`. Each has a default in the build.
 4. **Read the iPhone-only wording** in `ios/Packages/KeptCore/Sources/KeptCore/IPhoneCopy.swift`.
 5. **Create the App Store Connect record** (name "KEPT", bundle `com.zenai.kept.ios`) when ready
-   for TestFlight, and approve `APP-STORE-LISTING.md`.
+   for TestFlight, and approve `APP-STORE-LISTING.md`. The rest of what a release waits on is
+   listed above.
 6. **Review and merge the PR.** It needs a `/approve` comment for the `review-recorded` check.
 
 ## Tests

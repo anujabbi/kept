@@ -129,6 +129,11 @@ final class SettingsFakeAccounts: AccountRepository {
         if result == .success { set(.signedOut) }
         return result
     }
+
+    func clearOnPhone() async {
+        state.withLock { $0.calls.append("clearOnPhone") }
+        set(.signedOut)
+    }
 }
 
 /// Permissions a test grants and takes away, counting what was asked.

@@ -28,6 +28,12 @@ public final class DefaultsBreakTimerStore: BreakTimerStore {
         if let value { defaults.set(value, forKey: Self.prefix + key) } else { defaults.removeObject(forKey: Self.prefix + key) }
     }
 
+    /// Forgets a break in progress. "Start fresh" after a restore (#319): a break saved on the
+    /// iPhone the backup was made on means nothing here.
+    public func clear() {
+        for key in BreakTimer.savedKeys { setInteger(nil, key) }
+    }
+
     private static let prefix = "lock."
 }
 
@@ -187,4 +193,7 @@ public final class BreakTimer {
         static let startedWall = "break_started_wall"
         static let introPlayed = "break_intro_played"
     }
+
+    /// Every key the timer keeps in its store.
+    static let savedKeys = [Key.startedAt, Key.startedWall, Key.introPlayed]
 }

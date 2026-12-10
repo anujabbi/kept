@@ -15,7 +15,17 @@ public struct Dependencies: Sendable {
     public var lockControl: any LockEnforcing
     public var reminders: any ReminderScheduling
     public var exceptionsUI: ExceptionsUI
+    /// The App Store's review sheet (#270).
+    public var reviews: any ReviewRequesting
+    /// KEPT's numeric id on the App Store, for "Rate KEPT" (#270); nil in a build that has none.
+    public var appStoreId: String?
+    /// Whether a backup brought this store back and the person has not chosen yet (#319).
+    public var restoreGate: RestoreGate
+    /// "Start fresh" (#319).
+    public var wiper: LocalDataWiper
 
+    /// `restoreGate` and `wiper` default to ones with no shared container: nothing is ever
+    /// pending, and a wipe clears the store and the sign-in.
     public init(
         graph: KeptGraph,
         analytics: any Analytics = NoOpAnalytics(),
@@ -23,7 +33,11 @@ public struct Dependencies: Sendable {
         permissions: any PermissionsSource = FixedPermissions(),
         lockControl: any LockEnforcing = NoLockEnforcement(),
         reminders: any ReminderScheduling = NoReminders(),
-        exceptionsUI: ExceptionsUI = .unavailable
+        exceptionsUI: ExceptionsUI = .unavailable,
+        reviews: any ReviewRequesting = NoReviewRequests(),
+        appStoreId: String? = nil,
+        restoreGate: RestoreGate? = nil,
+        wiper: LocalDataWiper? = nil
     ) {
         self.graph = graph
         self.analytics = analytics
@@ -32,6 +46,10 @@ public struct Dependencies: Sendable {
         self.lockControl = lockControl
         self.reminders = reminders
         self.exceptionsUI = exceptionsUI
+        self.reviews = reviews
+        self.appStoreId = appStoreId
+        self.restoreGate = restoreGate ?? RestoreGate(directory: nil, prefs: graph.prefs)
+        self.wiper = wiper ?? LocalDataWiper(database: graph.database, prefs: graph.prefs, proofDirectory: nil) { await accounts.clearOnPhone() }
     }
 
     public var time: TimeSource { graph.time }
@@ -45,14 +63,29 @@ public struct Dependencies: Sendable {
     public var actions: HabitActions { graph.actions }
     public var rollover: RolloverRunner { graph.rollover }
     public var seeder: DebugSeeder { graph.seeder }
+    public var reviewPrompter: ReviewPrompter { ReviewPrompter(prefs: prefs, requester: reviews) }
 
     /// Where Android starts the lock service and schedules its workers (`ForegroundWatcherService.start`,
     /// `WorkScheduler.scheduleAll`, `scheduleReminders`): bring the shields and the reminders in
     /// line with what was just stored. The app shell also does this whenever the lock state
     /// changes while the app is in front, so calling it twice is harmless.
+    ///
+    /// Nothing runs behind the restore question (#319): restored habits must not lock the phone
+    /// or schedule reminders before the person has chosen. Android holds back its resume and its
+    /// boot receiver; here every caller comes through this one place, so it is held back here.
     public func stateChanged() async {
+        if await restoreGate.isPending() { return }
         await lockControl.refresh()
         await reminders.rescheduleAll()
+    }
+
+    /// Closes any days that ended, then `stateChanged()`: what a return to the front, midnight
+    /// and a changed clock all need. Held back while the restore question is open, as above: a
+    /// restored streak must not be rolled over before the person has said whether to keep it.
+    public func dayMayHaveChanged() async {
+        if await restoreGate.isPending() { return }
+        _ = try? await rollover.runPending()
+        await stateChanged()
     }
 
     /// An empty in-memory store with do-nothing services, for previews and tests.

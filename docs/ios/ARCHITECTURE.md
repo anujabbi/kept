@@ -56,6 +56,7 @@ Read the source for signatures; these are the things that are easy to get wrong.
 | `Analytics` | KeptAnalytics | KeptAnalyticsPostHog | view models, the shell |
 | `AccountRepository` | KeptAccount | KeptAccountSupabase | onboarding, Settings |
 | `ExceptionsUI` (picker and rows as views) | KeptFeatures `Shared/Dependencies.swift` | the app target, with KeptLock's views | the exceptions page |
+| `ReviewRequesting.requestReview()` | KeptData `Ports.swift` | the app target, with StoreKit's review sheet | `ReviewPrompter`, from the shell after the two moments |
 
 On Android a service polls every second, so nothing has to tell the lock that state changed. On
 iPhone the app shell watches `lock.observeState()` while the app is in front and calls
@@ -67,9 +68,9 @@ that line as `await deps.stateChanged()`.
 ## A feature in `KeptFeatures`
 
 One folder per Android feature folder under `Sources/KeptFeatures/` (`Home/`, `Settings/`,
-`Onboarding/`, `Recap/`, `Gallery/`, `Celebration/`, `Lock/`), one Swift file per Kotlin file, and
-the matching folder under `Tests/KeptFeaturesTests/`. `Shared/` holds `Dependencies`,
-`combineLatest` and anything two features need.
+`Onboarding/`, `Recap/`, `Gallery/`, `Celebration/`, `Lock/`, `Restore/`), one Swift file per
+Kotlin file, and the matching folder under `Tests/KeptFeaturesTests/`. `Shared/` holds
+`Dependencies`, `combineLatest` and anything two features need.
 
 **View model.** A Kotlin `@HiltViewModel class FooViewModel(...)` becomes
 

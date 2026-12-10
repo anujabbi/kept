@@ -89,6 +89,7 @@ targets:
           SupabaseURL: $(SUPABASE_URL)
           SupabasePublishableKey: $(SUPABASE_PUBLISHABLE_KEY)
           GoogleIOSClientID: $(GOOGLE_IOS_CLIENT_ID)
+          AppStoreID: $(APP_STORE_ID)
     settings:
       groups: [common]
       base:
