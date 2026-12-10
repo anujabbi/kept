@@ -62,7 +62,9 @@ Not ported, by kind:
   tomorrow's streak (open question R1).
 - **Text is about 1–2% wider than on Android** at some sizes, so a line that only just fits on
   Android can break one word earlier here.
-- **App Store screenshots** are not made.
+- **App Store screenshots** are drafts waiting on the owner's review
+  (`docs/ios/app-store/screenshots/`, listed in `APP-STORE-LISTING.md`). The lock scene shows
+  KEPT's Locked screen: a picture of Apple's shield needs a capture from a real phone.
 
 ## How to run it
 
