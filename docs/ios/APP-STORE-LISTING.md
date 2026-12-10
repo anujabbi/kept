@@ -147,7 +147,62 @@ Account → Delete account removes it. No demo account is needed.
 - "Open the app you were heading to." iPhone cannot launch it for you.
 - A permanent lock notification, or "restarts itself if the system stops it". iPhone needs neither.
 
-## Screenshots (to make when the screens are final)
+## Screenshots
 
-iPhone 6.9" (1320 × 2868) and 6.5" (1284 × 2778), the same eight scenes and captions as Play, with
-scene 2 retitled "Your apps wait behind KEPT's screen" and showing the shield.
+Status: **drafts for the owner to review** (issue #329), made on 2026-12-10 from `main` at
+0370ca8. If a later change touches one of the eight screens, render that scene again.
+
+All in `docs/ios/app-store/screenshots/`: eight 1320 × 2868 PNGs in `6.9/` for the 6.9" slot and
+the same eight at 1284 × 2778 in `6.5/` for the 6.5" slot (24-bit, no alpha). They are the real
+iPhone screens, drawn by the render harness at each iPhone's own size (440 × 956 pt and
+428 × 926 pt at 3x, with that iPhone's status bar and home indicator insets) and framed with
+`scripts/app-store-screenshots.swift`, which is the Play frame scaled to these sizes and records
+how to render them again. The status bar and the home indicator themselves are not drawn, as on
+the Play set.
+
+Same order, scenes and captions as Play (`docs/growth/PLAY-LISTING.md`, "Graphics").
+`docs/ios/app-store/contact-sheet.png` lays each one beside its Play twin. Captions are drafts:
+change them in the PR or ask for a re-render.
+
+1. `01-habits-first.png` — "Less doomscrolling. / More habits kept." (onboarding welcome; the
+   owner's caption on #306)
+2. `02-pick-your-habits.png` — "Pick your habits" (the promise page: "I will exercise for 30
+   minutes, 4 days a week.")
+3. `03-today.png` — "Tick off today's / promises as you go" (Home: one to go, a weekly Swim goal)
+4. `04-apps-open.png` — "All done? / Your apps open." (KEPT's Locked screen after the last habit:
+   "Apps are open.", with "Done")
+5. `05-lock-screen.png` — "Apps locked till your / habits are done." (KEPT's Locked screen, 1 of 2
+   done: "Your apps can wait.")
+6. `06-sprig-grows.png` — "Keep your streak, / watch Sprig grow" (the Sprig tab at day 12, Bloom)
+7. `07-break-the-lock.png` — "Breaking the lock / costs something" (Break the lock, 1:00, 2 of 3
+   breaks left)
+8. `08-lock-window.png` — "Set your App / lock times" (onboarding lock window, 7:00 am to
+   9:00 pm)
+
+**What differs from Play.** Scenes 4 and 5 on Play are Android's lock screen standing over Chrome.
+On iPhone the thing that covers a locked app is Apple's shield, which neither the render harness
+nor the Simulator can draw. Both scenes show KEPT's own Locked screen instead (`LockedScreen`, the
+page the shield's "Open KEPT" leads to): it names no app, has no Phone button, and its open face
+ends in "Done", not "Open Chrome". Every other scene is the same screen as on Play, in the
+iPhone's wording.
+
+**Captions against "Do not claim on iPhone".** All eight pass as they stand: none says habits are
+ticked on the lock screen (scene 3 is Home, and scene 5's rows are inside KEPT), none names an app
+that always works, and none says KEPT opens the app you were heading to. An earlier draft of this
+section retitled the lock scene "Your apps wait behind KEPT's screen" to go with a picture of the
+shield; with the Locked screen in the picture, Play's caption is the true one, so it is kept.
+
+**For the owner.**
+- **Scene 5 would be better as a capture from a real iPhone**: the shield over a locked app, with
+  KEPT's text and the "Open KEPT" button, is what a person meets first and the one thing these
+  eight never show. It needs a signed build on a phone. A capture from a 6.9" iPhone
+  (1320 × 2868) frames at both sizes:
+  `swift scripts/app-store-screenshots.swift CAPTURE.png OUT.png --caption "…" --bg dawn --size 6.9`.
+  "Your apps wait / behind KEPT's screen" then fits it. Scene 4 can stay as it is: once the habits
+  are done there is no shield left to show.
+- **Scene 8 shows the app's own line "everything but the essentials locks"**
+  (`OnboardingLayout.swift`, lifted from Android). On iPhone the only apps sure to stay open are
+  Phone and Settings, plus the exceptions the person picks. The caption claims nothing, but if
+  that line is reworded for iPhone, render this scene again.
+- No status bar is drawn on these eight. A real capture for scene 5 will carry the phone's own
+  (the time, the battery), so the set would then mix the two.
