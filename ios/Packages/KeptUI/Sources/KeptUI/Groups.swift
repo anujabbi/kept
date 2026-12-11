@@ -92,17 +92,18 @@ public struct RowValue: Equatable, Sendable {
 
 /// A row that opens something (`A7-Settings`): at least 56pt, 16pt sides; the title 16/700 with
 /// an optional hint 13/500 under it, the value 15/600 on the right, then an 18pt chevron. The
-/// value sits beside the title only when `SettingsRowFit` says it fits; otherwise under it.
+/// value sits beside the title only when `SettingsRowFit` says it fits; otherwise under it. A nil
+/// `value` leaves the title, hint and chevron ("Rate KEPT", #270).
 public struct ValueRow: View {
     private let title: String
-    private let value: RowValue
+    private let value: RowValue?
     private let onClick: () -> Void
     private let hint: String?
     private let first: Bool
     private let tag: String?
     @Environment(\.keptFontScale) private var fontScale
 
-    public init(title: String, value: RowValue, onClick: @escaping () -> Void, hint: String? = nil, first: Bool = false, tag: String? = nil) {
+    public init(title: String, value: RowValue?, onClick: @escaping () -> Void, hint: String? = nil, first: Bool = false, tag: String? = nil) {
         self.title = title
         self.value = value
         self.onClick = onClick
@@ -112,13 +113,21 @@ public struct ValueRow: View {
     }
 
     public var body: some View {
-        let style = value.dot != nil ? valueStyle.copy(fontWeight: .bold) : valueStyle
+        let style = value?.dot != nil ? valueStyle.copy(fontWeight: .bold) : valueStyle
         Button(action: onClick) {
-            // The first layout that fits is used: side by side wants `sideBySideWidth`, which is
-            // the least inner width `SettingsRowFit.sideBySide` accepts.
-            ViewThatFits(in: .horizontal) {
-                layout(side: true, style: style).frame(minWidth: 0, idealWidth: sideBySideWidth(style), maxWidth: .infinity, alignment: .leading)
-                layout(side: false, style: style).frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity, alignment: .leading)
+            Group {
+                if let value {
+                    // The first layout that fits is used: side by side wants `sideBySideWidth`,
+                    // which is the least inner width `SettingsRowFit.sideBySide` accepts.
+                    ViewThatFits(in: .horizontal) {
+                        layout(side: true, value: value, style: style)
+                            .frame(minWidth: 0, idealWidth: sideBySideWidth(style), maxWidth: .infinity, alignment: .leading)
+                        layout(side: false, value: value, style: style).frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity, alignment: .leading)
+                    }
+                } else {
+                    // Nothing to place: the two layouts are the same one.
+                    layout(side: true, value: nil, style: style).frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
             .padding(.horizontal, 16).padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
@@ -130,20 +139,20 @@ public struct ValueRow: View {
         .accessibilityIdentifier(tag ?? "")
     }
 
-    private func layout(side: Bool, style: KeptTextStyle) -> some View {
+    private func layout(side: Bool, value: RowValue?, style: KeptTextStyle) -> some View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 0) {
                 KeptText(title, style: titleStyle, color: D.ink).accessibilityIdentifier(tag.map { "\($0)_title" } ?? "")
                 if let hint { KeptText(hint, style: hintStyle, color: D.muted) }
-                if !side { valueText(style).padding(.top, 2) }
+                if !side, let value { valueText(value, style).padding(.top, 2) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if side { valueText(style) }
+            if side, let value { valueText(value, style) }
             Icon(DaybreakIcons.Chevron, tint: D.faint).frame(width: 18, height: 18)
         }
     }
 
-    private func valueText(_ style: KeptTextStyle) -> some View {
+    private func valueText(_ value: RowValue, _ style: KeptTextStyle) -> some View {
         HStack(alignment: .center, spacing: 6) {
             if let dot = value.dot { Circle().fill(dot).frame(width: 8, height: 8) }
             KeptText(value.text, style: style, color: value.color, softWrap: false, maxLines: 1).fixedSize()
@@ -158,11 +167,12 @@ public struct ValueRow: View {
     }
 
     /// The measures `SettingsRowFit.sideBySide` takes: the title on one line, the hint's longest
-    /// word, and the value with its dot, the gap before the chevron and the chevron.
+    /// word, and the value with its dot, the gap before the chevron and the chevron (the chevron
+    /// alone when there is no value).
     func rowWidths(_ style: KeptTextStyle) -> (title: Double, hintWord: Double, trailing: Double) {
-        let valueWidth = style.width(text: value.text, fontScale: fontScale) + (value.dot != nil ? 14 : 0)
         let hintWord = hint?.split(separator: " ").map { hintStyle.width(text: String($0), fontScale: fontScale) }.max() ?? 0
-        return (titleStyle.width(text: title, fontScale: fontScale), hintWord, valueWidth + 12 + 18)
+        let trailing = value.map { style.width(text: $0.text, fontScale: fontScale) + ($0.dot != nil ? 14 : 0) + 12 + 18 } ?? 18
+        return (titleStyle.width(text: title, fontScale: fontScale), hintWord, trailing)
     }
 }
 

@@ -287,6 +287,34 @@ struct SupabaseAccountRepositoryTests {
         #expect(sent.value.isEmpty)
     }
 
+    // Start fresh after a restore (#319) ----------------------------------------------------------
+
+    /// A sign-in a backup brought back is forgotten on the phone: no server call, and Google is
+    /// not asked to forget anything, as the person never chose an account on this install.
+    @Test func clearingOnThePhoneEndsTheSessionWithNoServerCall() async {
+        let sessions = MemorySessionManager(Fixtures.stored())
+        let tokens = Forgetting()
+        let r = repo(tokens: tokens, sessions: sessions)
+        #expect(await settled(r)?.isSignedIn == true)
+
+        await r.clearOnPhone()
+
+        #expect(sent.value.isEmpty, "nothing is sent")
+        await awaitSignedOut(r)
+        #expect(sessions.loadSession() == nil)
+        #expect(tokens.cleared == 0)
+    }
+
+    /// Signed out already, or a build with no key: nothing to clear, nothing thrown.
+    @Test func clearingOnThePhoneWithNoSessionDoesNothing() async {
+        let r = repo(sessions: MemorySessionManager())
+        await awaitSignedOut(r)
+        await r.clearOnPhone()
+        #expect(sent.value.isEmpty)
+        #expect(r.current == .signedOut)
+        await NoAccount().clearOnPhone()
+    }
+
     // Delete account (#195) ---------------------------------------------------------------------
 
     /// Items 3 and 4: one RPC with the user's token, then signed out on the phone, no logout call, Google forgets.

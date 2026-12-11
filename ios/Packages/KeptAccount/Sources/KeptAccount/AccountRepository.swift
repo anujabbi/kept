@@ -124,6 +124,10 @@ public protocol AccountRepository: Sendable {
     /// On failure the session and the Google choice are kept, so the user can try again. Never
     /// throws.
     func deleteAccount() async -> DeleteResult
+
+    /// Forgets a session on the phone only, with no server call (#319): "Start fresh" after a
+    /// backup brought back a sign-in. Never throws.
+    func clearOnPhone() async
 }
 
 /// What the account sheet gave back.

@@ -270,6 +270,7 @@ public struct GalleryDao: Sendable {
     public func insert(_ e: GalleryEntryEntity) async throws -> Int { try await database.write { try Self.insert($0, e) } }
     public func markSeen(_ id: Int) async throws { try await database.write { try $0.execute(sql: "UPDATE gallery SET seen = 1 WHERE id = ?", arguments: [id]) } }
     public func markAllSeen() async throws { try await database.write { try $0.execute(sql: "UPDATE gallery SET seen = 1") } }
+    public func count() async throws -> Int { try await database.read { try Int.fetchOne($0, sql: "SELECT COUNT(*) FROM gallery") ?? 0 } }
     public func clear() async throws { try await database.write { try $0.execute(sql: "DELETE FROM gallery") } }
 
     static func all(_ db: Database) throws -> [GalleryEntryEntity] {

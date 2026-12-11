@@ -19,6 +19,8 @@ public enum Screens {
     public static let permissions = "Permissions"
     public static let history = "History"
     public static let reveal = "Reveal"
+    /// The question after a backup brought KEPT's data back (#319).
+    public static let restore = "Restore"
 
     /// Not navigation destinations: the lock, the break screen above it and the celebration are
     /// their own surfaces and report themselves.

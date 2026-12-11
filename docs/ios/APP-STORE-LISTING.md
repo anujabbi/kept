@@ -5,6 +5,11 @@ Status: **draft, not approved, not submitted.** Adapted on 2026-12-01 from
 rewritten for what the iPhone app does. Nothing here is live: the App Store Connect record does
 not exist yet (prerequisite 16). Re-check each claim against the build before pasting.
 
+Refreshed 2026-12-10 against the 2.3 Play text (issue #303): what an account stores, and what
+stays on the phone. The iPhone build sends the same anonymous usage data as Android (`streak` on
+`rollover` in `RolloverRunner.swift`, `habit_count` on `habit_completed` in `HabitActions.swift`),
+so the same two lines were wrong here.
+
 ## Name (max 30)
 
 KEPT: Keep Every Promise Today
@@ -26,7 +31,7 @@ Willpower loses to an infinite feed. KEPT changes the deal: your phone stays loc
 the promises you made to yourself today. Habits first. Phone after.
 
 HOW IT WORKS
-• Make up to ten daily promises to yourself: read, work out, study, practise guitar, whatever
+• Make up to ten daily promises to yourself: read, work out, study, practice guitar, whatever
   matters to you. Each one is a sentence, like "I will exercise for 30 minutes, 4 days a week."
   Pick from the lists or write your own.
 • Choose when the lock runs. From then until your habits are done, your apps are locked, except
@@ -69,8 +74,9 @@ REAL LIFE HAPPENS
   A fourth writes the day off, and the shield can't save it.
 
 BUILT FOR YOU, NOT FOR SOMEONE WATCHING YOU
-• No account needed, and no ads. Sign in with Apple or Google only if you want to.
-• KEPT never uploads your habits, photos or streak; they live on your phone.
+• No account needed. Sign in with Apple or Google only if you want to; KEPT then stores just
+  your email, name and an account ID. No ads.
+• Your habit names, check-ins and photos stay on your phone. KEPT never uploads them.
 • Anonymous usage data helps improve KEPT; turn it off any time in Settings.
 • Not a parental-control app. You set it up for yourself.
 
@@ -87,9 +93,9 @@ habit,tracker,app lock,screen time,focus,streak,routine,block apps,discipline,se
 ## Other fields
 
 - **Category:** Productivity. Secondary: Health & Fitness.
-- **Age rating:** the same audience as Play (13+). In App Store Connect's questionnaire every
-  content answer is "None"; that yields 4+, and 13+ can be set by choosing the higher minimum.
-  Owner to confirm which to show.
+- **Age rating:** 4+. In App Store Connect's questionnaire every answer is "None" or "No",
+  "Health or Wellness Topics" included, and Apple computes 4+. The owner chose on 2026-12-10 to
+  show that and not raise it to Play's 13+.
 - **Price:** free. No in-app purchases.
 - **Sign-in required:** no. Review can use the app without an account.
 - **Version:** 1.0 (owner decision, 2026-12-01).
@@ -99,10 +105,11 @@ habit,tracker,app lock,screen time,focus,streak,routine,block apps,discipline,se
 | Data | Collected | Linked to the user | Used for tracking | Purpose |
 |---|---|---|---|---|
 | Name, email address | Only if the user signs in | Yes | No | App functionality (the account) |
-| Product interaction | Yes, unless switched off in Settings | No | No | Analytics |
+| User ID (the account's ID) | Only if the user signs in | Yes | No | App functionality (the account) |
+| Product interaction (which screens and actions; with them the streak length and the number of habits, never their names) | Yes, unless switched off in Settings | No | No | Analytics |
 | Crash data | Yes, unless switched off in Settings | No | No | Analytics |
 | Photos (photo check-ins) | **Not collected**: they never leave the phone | | | |
-| Habits, streak, lock times, which apps are excepted | **Not collected** | | | |
+| Habit names, check-ins, lock times, which apps are excepted | **Not collected** | | | |
 
 No data is used to track the user, and none is shared with third parties for advertising.
 
@@ -146,6 +153,9 @@ Account → Delete account removes it. No demo account is needed.
   KEPT, one tap away.
 - "Open the app you were heading to." iPhone cannot launch it for you.
 - A permanent lock notification, or "restarts itself if the system stops it". iPhone needs neither.
+- That the streak, or nothing at all, leaves the phone. Anonymous usage data sends the streak
+  length and habit count unless it is turned off in Settings.
+- No account at all. Sign-in is optional; an account stores an email, a name and an account ID.
 
 ## Screenshots
 

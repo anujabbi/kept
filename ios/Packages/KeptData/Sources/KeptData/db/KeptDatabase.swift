@@ -167,6 +167,21 @@ public final class KeptDatabase: Sendable {
     public func weeklyGoalEntryDao() -> WeeklyGoalEntryDao { WeeklyGoalEntryDao(database: self) }
     public func promiseDao() -> PromiseDao { PromiseDao(database: self) }
 
+    // MARK: - Start fresh
+
+    /// Every table Android keeps in Room, in creation order. `preferences` is not one of them:
+    /// it stands in for DataStore, which `KeptPreferences.clearAll` wipes.
+    static let tables = ["habits", "habit_entries", "day_records", "lock_breaks", "protection_gaps", "gallery", "weekly_goals", "weekly_goal_entries"]
+
+    /// Room's `clearAllTables()`: every row of every table goes, in one transaction, and the row
+    /// ids start over as in a new install. The preferences are left alone.
+    public func clearAllTables() async throws {
+        try await write { db in
+            for table in Self.tables { try db.execute(sql: "DELETE FROM `\(table)`") }
+            try db.execute(sql: "DELETE FROM sqlite_sequence")
+        }
+    }
+
     // MARK: - Suspension and other processes
 
     /// Call when the app is about to be suspended (it entered the background, or a background

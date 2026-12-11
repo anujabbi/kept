@@ -127,6 +127,8 @@ public struct SettingsActions {
     public var onReminders: (Bool) -> Void
     public var onAnalytics: (Bool) -> Void
     public var onOpenHistory: () -> Void
+    /// "Rate KEPT" (#270): KEPT's App Store listing.
+    public var onRate: () -> Void
     public var onSignIn: () -> Void
     /// Runs the sign out, once the user has confirmed it (#194).
     public var onSignOut: () -> Void
@@ -148,6 +150,7 @@ public struct SettingsActions {
         onReminders: @escaping (Bool) -> Void = { _ in },
         onAnalytics: @escaping (Bool) -> Void = { _ in },
         onOpenHistory: @escaping () -> Void = {},
+        onRate: @escaping () -> Void = {},
         onSignIn: @escaping () -> Void = {},
         onSignOut: @escaping () -> Void = {},
         onDeleteAccount: @escaping () -> Void = {},
@@ -165,6 +168,7 @@ public struct SettingsActions {
         self.onReminders = onReminders
         self.onAnalytics = onAnalytics
         self.onOpenHistory = onOpenHistory
+        self.onRate = onRate
         self.onSignIn = onSignIn
         self.onSignOut = onSignOut
         self.onDeleteAccount = onDeleteAccount
@@ -182,11 +186,13 @@ public struct SettingsScreen: View {
     private let onOpenPromises: () -> Void
     private let onOpenPermissions: () -> Void
     private let onOpenHistory: () -> Void
+    private let appStoreId: String?
     @State private var vm: SettingsViewModel
     @State private var goalsVm: WeeklyGoalsViewModel
     @State private var perms = PermissionStates()
     @State private var editor: Editor?
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
 
     public init(
         deps: Dependencies,
@@ -199,6 +205,7 @@ public struct SettingsScreen: View {
         self.onOpenPromises = onOpenPromises
         self.onOpenPermissions = onOpenPermissions
         self.onOpenHistory = onOpenHistory
+        appStoreId = deps.appStoreId
         _vm = State(initialValue: SettingsViewModel(deps: deps))
         _goalsVm = State(initialValue: WeeklyGoalsViewModel(deps: deps))
     }
@@ -223,6 +230,7 @@ public struct SettingsScreen: View {
                 onReminders: { vm.setReminders($0) },
                 onAnalytics: { vm.setAnalyticsEnabled($0) },
                 onOpenHistory: onOpenHistory,
+                onRate: { openAppStoreListing() },
                 onSignIn: { vm.signIn() },
                 onSignOut: { vm.signOut() },
                 onDeleteAccount: { vm.deleteAccount() },
@@ -246,6 +254,13 @@ public struct SettingsScreen: View {
                 editorDialog(page)
             }
         }
+    }
+
+    /// "Rate KEPT" (#270): KEPT's listing in the App Store app, on the page that writes a review.
+    /// A build with no App Store id does nothing; never a crash.
+    private func openAppStoreListing() {
+        guard let url = AppStoreListing.reviewUri(appStoreId).flatMap(URL.init(string:)) else { return }
+        openURL(url)
     }
 
     @ViewBuilder
@@ -287,7 +302,8 @@ public struct SettingsScreen: View {
 /// One row of the Settings tab: what it shows and what a tap does. The tab is drawn from these,
 /// so what a row reads can be checked without drawing it.
 enum SettingsRow {
-    case value(tag: String, title: String, value: RowValue, hint: String? = nil, onClick: () -> Void)
+    /// A nil `value` is a title, a hint and a chevron ("Rate KEPT", #270).
+    case value(tag: String, title: String, value: RowValue?, hint: String? = nil, onClick: () -> Void)
     case toggle(tag: String, title: String, hint: String, checked: Bool, onCheckedChange: (Bool) -> Void)
     /// iPhone only: "Sign in with Apple", above Google's row.
     case appleSignIn(title: String, enabled: Bool, onClick: () -> Void)
@@ -327,7 +343,7 @@ enum SettingsBlock {
 }
 
 /// The tab's groups, top to bottom (`A7`): "Your promise", "Lock", "Night lockdown", "Reminders
-/// and privacy", "Account" and History.
+/// and privacy", "Account", History and "Rate KEPT".
 func settingsBlocks(page: SettingsPage, a: SettingsActions) -> [SettingsBlock] {
     var blocks: [SettingsBlock] = [
         .group(title: SettingsCopy.groupPromise, rows: [
@@ -396,6 +412,9 @@ func settingsBlocks(page: SettingsPage, a: SettingsActions) -> [SettingsBlock] {
     blocks.append(.group(title: nil, rows: [
         .value(tag: "settings_history", title: SettingsCopy.history, value: RowValue(text: SettingsCopy.bestStreak(page.bestStreak)), onClick: a.onOpenHistory),
     ]))
+    blocks.append(.group(title: nil, rows: [
+        .value(tag: "settings_rate", title: SettingsCopy.rate, value: nil, hint: SettingsCopy.rateHint, onClick: a.onRate),
+    ]))
     return blocks
 }
 
@@ -403,7 +422,7 @@ func settingsBlocks(page: SettingsPage, a: SettingsActions) -> [SettingsBlock] {
 
 /// The Settings tab in Daybreak (`A7-Settings`), without the view model so tests can render it:
 /// a lilac sky with "Settings" and a small Sprig over the hill, then "Your promise", "Lock" and
-/// "Reminders and privacy", the History row and the privacy line. The whole page scrolls; the
+/// "Reminders and privacy", the History row, "Rate KEPT" and the privacy line. The whole page scrolls; the
 /// tab bar is outside it.
 ///
 /// On iPhone the page stays clear of the status bar: a band of the sky's colour sits behind the

@@ -19,6 +19,8 @@ struct MonitorSessionTests {
     private let surface = ShieldSurface(directory: temporaryDirectory())
     private let recaps = Recaps()
     private let mustDo = Recorder<Int>()
+    /// This install's container, where its mark is kept (`RestoreGate`).
+    private let marks = temporaryDirectory()
 
     /// A store the app wrote on Wednesday morning: onboarding done on Tuesday, one habit, not ticked.
     private func seed() async throws {
@@ -41,8 +43,47 @@ struct MonitorSessionTests {
             postMustDoNotices: { graph in mustDo.add((try? await graph.habits.today().total) ?? -1) },
             surface: surface,
             time: .fixed(now, zone: .gmt),
-            openDatabase: { try .open(at: url, role: .appExtension) }
+            openDatabase: { try .open(at: url, role: .appExtension) },
+            markDirectory: marks
         )
+    }
+
+    /// The seeded store as a backup brings it back: marked by the install that made it, on an
+    /// install that has left no mark of its own.
+    private func seedRestored() async throws {
+        try await seed()
+        let app = KeptGraph(database: try .open(at: url, role: .app), time: .fixed(at(9, 0), zone: .gmt))
+        await RestoreGate(directory: temporaryDirectory(), prefs: app.prefs).adoptIfUnmarked()
+    }
+
+    /// Nothing runs behind the restore question (#319): Android's boot receiver holding back.
+    @Test func aWakeUpWhileTheRestoreQuestionIsOpenDoesNothing() async throws {
+        try await seedRestored()
+        await session(at: at(7, 0)).wake(activity: LockActivityNames.daily, started: true)
+        await session(at: at(0, 0, on: wednesday.plusDays(1))).wake(activity: LockActivityNames.rollover, started: true)
+        #expect(!system.shielded, "nothing is locked on the strength of data the person has not chosen to keep")
+        #expect(system.snapshot.clearCalls == 0)
+        #expect(recaps.shown.isEmpty, "no day is closed")
+        #expect(mustDo.all.isEmpty, "no notice is posted")
+        let app = KeptGraph(database: try .open(at: url, role: .app), time: .fixed(at(9, 0), zone: .gmt))
+        #expect(try await app.prefs.currentSprig().lastRolloverDate == nil)
+    }
+
+    @Test func onceTheRestoreQuestionIsSettledAWakeUpLocksAsBefore() async throws {
+        try await seedRestored()
+        let app = KeptGraph(database: try .open(at: url, role: .app), time: .fixed(at(9, 0), zone: .gmt))
+        // "Restore what I had", as the app settles it.
+        await RestoreGate(directory: marks, prefs: app.prefs).clear()
+        await session(at: at(7, 0)).wake(activity: LockActivityNames.daily, started: true)
+        #expect(system.shielded)
+        #expect(mustDo.all == [1])
+    }
+
+    /// A store no marking build has opened is never held back: an update is not a restore.
+    @Test func aStoreFromBeforeTheMarkIsNotHeldBack() async throws {
+        try await seed()
+        await session(at: at(7, 0)).wake(activity: LockActivityNames.daily, started: true)
+        #expect(system.shielded)
     }
 
     @Test func aWakeUpInsideTheWindowPutsTheShieldUpWithTheAppClosed() async throws {
@@ -91,7 +132,7 @@ struct MonitorSessionTests {
         let url = url
         return MonitorSession(
             system: system, recapNotifier: recaps, postMustDoNotices: { _ in }, onGapRecorded: { _ in }, surface: surface, time: clock.time,
-            openDatabase: { try .open(at: url, role: .appExtension) },
+            openDatabase: { try .open(at: url, role: .appExtension) }, markDirectory: marks,
             pause: { millis in
                 pauses.add(millis)
                 clock.advance(byMillis: millis)
@@ -147,7 +188,7 @@ struct MonitorSessionTests {
     @Test func aStoreThatCannotBeOpenedLeavesTheShieldAsItWas() async throws {
         struct Locked: Error {}
         system.shieldEverything(except: nil)
-        let session = MonitorSession(system: system, postMustDoNotices: { [mustDo] _ in mustDo.add(0) }, surface: surface, openDatabase: { throw Locked() })
+        let session = MonitorSession(system: system, postMustDoNotices: { [mustDo] _ in mustDo.add(0) }, surface: surface, openDatabase: { throw Locked() }, markDirectory: marks)
         await session.wake(activity: LockActivityNames.night, started: false)
         #expect(system.shielded, "before the first unlock after a restart the store cannot be read; nothing is cleared on that")
         #expect(system.snapshot.clearCalls == 0)
@@ -163,7 +204,7 @@ struct MonitorSessionTests {
             let database = try KeptDatabase.open(at: url, role: .appExtension)
             opened.withLock { $0 = database }
             return database
-        })
+        }, markDirectory: marks)
         await session.wake(activity: LockActivityNames.daily, started: true)
         held = opened.withLock { database in
             defer { database = nil }

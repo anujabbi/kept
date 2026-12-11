@@ -45,16 +45,19 @@ public final class RevealViewModel {
     }
 }
 
+/// `onCarriedOn` hears the form after "Carry on" closes the screen, for the review ask (#270).
 public struct SprigEvolvesScreen: View {
     private let deps: Dependencies
     private let onClose: () -> Void
+    private let onCarriedOn: (SprigForm) -> Void
 
     @State private var vm: RevealViewModel
     @State private var shared: ShareCard.Item?
 
-    public init(deps: Dependencies, galleryId: Int, onClose: @escaping () -> Void) {
+    public init(deps: Dependencies, galleryId: Int, onClose: @escaping () -> Void, onCarriedOn: @escaping (SprigForm) -> Void = { _ in }) {
         self.deps = deps
         self.onClose = onClose
+        self.onCarriedOn = onCarriedOn
         _vm = State(initialValue: RevealViewModel(deps: deps, galleryId: galleryId))
     }
 
@@ -65,7 +68,10 @@ public struct SprigEvolvesScreen: View {
                     form: c.form,
                     daysKept: c.streakAtUnlock,
                     onShare: { share(c) },
-                    onCarryOn: onClose,
+                    onCarryOn: {
+                        onClose()
+                        onCarriedOn(c.form)
+                    },
                     playIntro: vm.introPending,
                     onIntroStarted: { vm.introStarted() }
                 )

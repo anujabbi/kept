@@ -37,6 +37,18 @@ extension PermissionsSource {
     }
 }
 
+/// Shows the App Store's in-app review sheet (#270). Apple decides whether the sheet appears
+/// (it is quota'd, and never shown twice for one version) and says nothing either way, so there
+/// is no result to read: it throws only when there was nowhere to ask from.
+public protocol ReviewRequesting: Sendable {
+    func requestReview() async throws
+}
+
+public struct NoReviewRequests: ReviewRequesting {
+    public init() {}
+    public func requestReview() async throws {}
+}
+
 public struct NoLockEnforcement: LockEnforcing {
     public init() {}
     public func refresh() async {}

@@ -100,7 +100,20 @@ final class AppServices {
                     })
                 },
                 rows: { AnyView(ExceptionsRows(lock: lock)) }
-            )
+            ),
+            reviews: StoreReviewRequester(), appStoreId: config.appStoreID,
+            // The mark sits beside the store, where the extensions can see it too.
+            restoreGate: RestoreGate(directory: AppGroup.containerURL, prefs: graph.prefs),
+            wiper: LocalDataWiper(
+                database: database, prefs: graph.prefs,
+                proofDirectory: AppGroup.containerURL?.appendingPathComponent(ProofFiles.folder, isDirectory: true)
+            ) {
+                await accounts.clearOnPhone()
+                // What only an iPhone keeps outside the store, and a backup brings back with it:
+                // the reminders already handed to the system, and a break in progress.
+                DefaultsReminderLedger().save([])
+                await MainActor.run { DefaultsBreakTimerStore().clear() }
+            }
         )
 
         let navigator = self.navigator
@@ -176,9 +189,9 @@ final class AppServices {
         })
         watchers.append(Task {
             // The clock was changed, or midnight passed with the app open.
+            // Nothing while the restore question is open (#319): `dayMayHaveChanged` holds back.
             for await _ in NotificationCenter.default.notifications(named: UIApplication.significantTimeChangeNotification) {
-                _ = try? await graph.rollover.runPending()
-                await deps.stateChanged()
+                await deps.dayMayHaveChanged()
             }
         })
     }

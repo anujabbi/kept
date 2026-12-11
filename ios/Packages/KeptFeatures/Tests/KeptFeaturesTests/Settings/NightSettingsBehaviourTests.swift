@@ -22,7 +22,7 @@ struct NightSettingsBehaviourTests {
     }
 
     private func value(_ tag: String, _ page: SettingsPage) -> (title: String, value: String)? {
-        guard case .value(_, let title, let value, _, _) = row(tag, page) else { return nil }
+        guard case .value(_, let title, let value?, _, _) = row(tag, page) else { return nil }
         return (title, plain(value.text))
     }
 

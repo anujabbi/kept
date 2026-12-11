@@ -15,4 +15,5 @@ public struct NoAccount: AccountRepository {
     public func signInWithApple() async -> SignInResult { .failed() }
     public func signOut() async {}
     public func deleteAccount() async -> DeleteResult { .failed() }
+    public func clearOnPhone() async {}
 }

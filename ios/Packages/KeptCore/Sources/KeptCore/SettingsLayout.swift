@@ -48,6 +48,10 @@ public enum SettingsCopy {
     public static let analyticsHint = "No name, no email, never which apps you use."
 
     public static let history = "History"
+
+    /// Its own card under History; opens KEPT's App Store listing (#270).
+    public static let rate = "Rate KEPT"
+    public static let rateHint = "Tell others if KEPT helps"
     public static let privacy = "KEPT never shares your app usage, screen time, or location with anyone."
 
     /// What a switch says to VoiceOver.

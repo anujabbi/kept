@@ -32,6 +32,7 @@ public struct MonitorSession: Sendable {
     private let postMustDoNotices: MustDoNotices
     private let onGapRecorded: @Sendable (_ reason: String) async -> Void
     private let openDatabase: @Sendable () throws -> KeptDatabase
+    private let markDirectory: URL?
     private let pause: @Sendable (_ millis: Int) async -> Void
 
     /// A wake-up that comes this close before the moment it was set for waits for the moment.
@@ -39,7 +40,8 @@ public struct MonitorSession: Sendable {
 
     /// `recapNotifier` and `postMustDoNotices` are where the notifications package plugs in; the
     /// defaults show nothing. `openDatabase` is the shared store in the extension's role unless a
-    /// test says otherwise.
+    /// test says otherwise, and `markDirectory` is where this install's mark is kept
+    /// (`RestoreGate`): the App Group container, beside the store.
     public init(
         system: any ScreenTimeSystem,
         recapNotifier: any RecapNotifier = NoRecap(),
@@ -47,11 +49,12 @@ public struct MonitorSession: Sendable {
         onGapRecorded: @escaping @Sendable (_ reason: String) async -> Void = { _ in },
         surface: ShieldSurface? = .shared,
         time: TimeSource = .system,
-        openDatabase: @escaping @Sendable () throws -> KeptDatabase = { try .openShared(role: .appExtension) }
+        openDatabase: @escaping @Sendable () throws -> KeptDatabase = { try .openShared(role: .appExtension) },
+        markDirectory: URL? = AppGroup.containerURL
     ) {
         self.init(
             system: system, recapNotifier: recapNotifier, postMustDoNotices: postMustDoNotices, onGapRecorded: onGapRecorded,
-            surface: surface, time: time, openDatabase: openDatabase,
+            surface: surface, time: time, openDatabase: openDatabase, markDirectory: markDirectory,
             pause: { millis in try? await Task.sleep(for: .milliseconds(millis)) }
         )
     }
@@ -65,6 +68,7 @@ public struct MonitorSession: Sendable {
         surface: ShieldSurface?,
         time: TimeSource,
         openDatabase: @escaping @Sendable () throws -> KeptDatabase,
+        markDirectory: URL?,
         pause: @escaping @Sendable (_ millis: Int) async -> Void
     ) {
         self.system = system
@@ -74,6 +78,7 @@ public struct MonitorSession: Sendable {
         self.surface = surface
         self.time = time
         self.openDatabase = openDatabase
+        self.markDirectory = markDirectory
         self.pause = pause
     }
 
@@ -88,6 +93,13 @@ public struct MonitorSession: Sendable {
             // Before the first unlock after a restart the file cannot be read. The shield stays
             // as the system kept it, and the next wake-up tries again.
             Log.lock.error("monitor: the store could not be opened: \(String(describing: error), privacy: .public)")
+            return
+        }
+        // Data a backup brought back, and the person has not yet said whether to keep it (#319):
+        // no day is closed, nothing is locked and nothing is posted on the strength of it. It is
+        // Android's boot receiver holding back; the app does the same on its side.
+        if await RestoreGate(directory: markDirectory, prefs: graph.prefs).isPending() {
+            Log.lock.info("monitor: the restore question is open, so nothing is done")
             return
         }
         let enforcer = LockEnforcer(graph: graph, system: system, surface: surface, registersSchedules: false, onGapRecorded: onGapRecorded)

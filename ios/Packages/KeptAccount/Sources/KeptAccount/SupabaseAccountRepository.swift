@@ -119,6 +119,14 @@ public final class SupabaseAccountRepository: AccountRepository {
         await forgetGoogleChoice()
     }
 
+    public func clearOnPhone() async {
+        do {
+            try await client?.clearSession()
+        } catch {
+            Self.log.warning("Could not clear the restored session on the phone: \(Self.text(error))")
+        }
+    }
+
     private func forgetGoogleChoice() async {
         do {
             try await tokens.clear()

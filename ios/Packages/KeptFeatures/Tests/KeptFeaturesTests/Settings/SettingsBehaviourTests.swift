@@ -23,7 +23,7 @@ struct SettingsBehaviourTests {
 
     /// A value row's title, value and hint, with no-break spaces as ordinary ones.
     private func value(_ tag: String, _ page: SettingsPage) -> (title: String, value: String, hint: String?)? {
-        guard case .value(_, let title, let value, let hint, _) = row(tag, page) else { return nil }
+        guard case .value(_, let title, let value?, let hint, _) = row(tag, page) else { return nil }
         return (title, plain(value.text), hint)
     }
 
@@ -55,10 +55,41 @@ struct SettingsBehaviourTests {
             onOpenExceptions: { opened.append("exceptions") },
             onEditBreak: { opened.append("break") },
             onOpenPermissions: { opened.append("permissions") },
-            onOpenHistory: { opened.append("history") }
+            onOpenHistory: { opened.append("history") },
+            onRate: { opened.append("rate") }
         )
         for tag in settingsRows { tap(tag, SettingsFixtures.allSet, actions) }
-        #expect(opened == ["promises", "lock_from", "give_up", "exceptions", "break", "permissions", "history"])
+        #expect(opened == ["promises", "lock_from", "give_up", "exceptions", "break", "permissions", "history", "rate"])
+    }
+
+    @Test func rateKeptIsItsOwnCardUnderHistoryAndTalkbackReadsAButton() throws {
+        var rated = 0
+        let actions = SettingsActions(onRate: { rated += 1 })
+        let blocks = settingsBlocks(page: SettingsFixtures.allSet, a: actions)
+        // Below History, last before the privacy line, and not in History's card.
+        let cards = blocks.map { $0.rows.map(\.tag) }
+        #expect(Array(cards.suffix(2)) == [["settings_history"], ["settings_rate"]])
+        guard case .group(let title, _) = try #require(blocks.last) else {
+            Issue.record("Rate KEPT is not a plain group")
+            return
+        }
+        #expect(title == nil, "a card with no heading, as History's")
+        guard case .value(_, let rowTitle, let value, let hint, _) = row("settings_rate", SettingsFixtures.allSet) else {
+            Issue.record("Rate KEPT is not a row that opens something")
+            return
+        }
+        // `ValueRow` is a button that reads its title and hint; there is no value to read.
+        #expect([rowTitle, hint] == ["Rate KEPT", "Tell others if KEPT helps"])
+        #expect(value == nil)
+        #expect(valuelessRows.contains("settings_rate"))
+        tap("settings_rate", SettingsFixtures.allSet, actions)
+        #expect(rated == 1)
+
+        // Drawn: a card gap between History and Rate KEPT, and the row no shorter than any other.
+        let rate = settingsDrawnSize(ValueRow(title: SettingsCopy.rate, value: nil, onClick: {}, hint: SettingsCopy.rateHint, first: true, tag: "settings_rate"), width: 372)
+        #expect(rate.height >= 56)
+        let history = settingsDrawnSize(ValueRow(title: SettingsCopy.history, value: RowValue(text: SettingsCopy.bestStreak(12)), onClick: {}, first: true), width: 372)
+        #expect(rate.height >= history.height, "two lines of text are no shorter than one")
     }
 
     @Test func everyValueIsLive() {
