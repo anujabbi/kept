@@ -45,6 +45,14 @@ first bug. Treat a review ask or a QA failure on your card as a defect in your o
 8. Self-verify, all of it, before anything else:
    - `./gradlew testDebugUnitTest` green.
    - `./gradlew assembleDebug` green.
+   - If the diff touches `gradle/libs.versions.toml`, `app/build.gradle.kts` or
+     `app/proguard-rules.pro`: `./gradlew assembleRelease` green as well. It is the only
+     build that runs R8; debug builds skip it. With no keystore it comes out unsigned, so sign
+     it with the debug key (`apksigner sign --ks ~/.android/debug.keystore --ks-pass pass:android
+     --out ../kept-issue-<N>-release.apk app/build/outputs/apk/release/app-release-unsigned.apk`),
+     install that, and walk the acceptance items that use the new or changed library on it.
+     #282 added Play In-App Review and was built in debug only. The release build then failed
+     in R8 on upload day (#292).
    - If the diff touches `app/src/androidTest`: `./gradlew compileDebugAndroidTestKotlin`
      green, then run the class you changed on the emulator,
      `./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=<fqcn>`.

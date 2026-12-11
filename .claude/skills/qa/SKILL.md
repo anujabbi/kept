@@ -17,7 +17,10 @@ output is a checklist comment with evidence. A box you did not personally observ
 
 3. `git fetch origin <pr-branch>` then `git worktree add ../kept-qa-<N> origin/<pr-branch>`.
 4. `./gradlew testDebugUnitTest` and `./gradlew assembleDebug`. A red build is an immediate
-   fail; skip to step 7.
+   fail; skip to step 7. If the diff touches `gradle/libs.versions.toml`,
+   `app/build.gradle.kts` or `app/proguard-rules.pro`, also run `./gradlew assembleRelease`,
+   sign the APK with the debug key the way dev step 8 does, and use that APK instead of
+   the debug one for steps 5 and 6. Only the release build runs R8 (#292).
 5. `scripts/emulator.sh ensure`, then install and set it up the way the issue's Steps or
    Acceptance assume.
    `scripts/verify.sh` shows the permission grants and seeding. Start from a fresh
