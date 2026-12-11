@@ -93,9 +93,9 @@ habit,tracker,app lock,screen time,focus,streak,routine,block apps,discipline,se
 ## Other fields
 
 - **Category:** Productivity. Secondary: Health & Fitness.
-- **Age rating:** the same audience as Play (13+). In App Store Connect's questionnaire every
-  content answer is "None"; that yields 4+, and 13+ can be set by choosing the higher minimum.
-  Owner to confirm which to show.
+- **Age rating:** 4+. In App Store Connect's questionnaire every answer is "None" or "No",
+  "Health or Wellness Topics" included, and Apple computes 4+. The owner chose on 2026-12-10 to
+  show that and not raise it to Play's 13+.
 - **Price:** free. No in-app purchases.
 - **Sign-in required:** no. Review can use the app without an account.
 - **Version:** 1.0 (owner decision, 2026-12-01).
@@ -105,6 +105,7 @@ habit,tracker,app lock,screen time,focus,streak,routine,block apps,discipline,se
 | Data | Collected | Linked to the user | Used for tracking | Purpose |
 |---|---|---|---|---|
 | Name, email address | Only if the user signs in | Yes | No | App functionality (the account) |
+| User ID (the account's ID) | Only if the user signs in | Yes | No | App functionality (the account) |
 | Product interaction (which screens and actions; with them the streak length and the number of habits, never their names) | Yes, unless switched off in Settings | No | No | Analytics |
 | Crash data | Yes, unless switched off in Settings | No | No | Analytics |
 | Photos (photo check-ins) | **Not collected**: they never leave the phone | | | |

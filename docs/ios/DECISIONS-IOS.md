@@ -132,8 +132,9 @@ piece came across. Delete account (#195) was already in the port.
   row when Google Play is not installed. Every iPhone has the App Store, so the row is always
   there, in its own card under History. It opens
   `https://apps.apple.com/app/id<ID>?action=write-review`. The id is the app's numeric Apple ID,
-  set as `APP_STORE_ID` in `ios/Config/Base.xcconfig` (it is public, so it is committed). Until the
-  App Store Connect record exists it is blank, and the row does nothing when tapped.
+  set as `APP_STORE_ID` in `ios/Config/Base.xcconfig` (it is public, so it is committed). The App
+  Store Connect record was made on 2026-12-10 and the number is 6838546576. With the setting blank
+  the row does nothing when tapped.
 
 ## Open: needs the owner
 
@@ -155,4 +156,3 @@ Things the port could not settle alone. Each has a default in place so the app w
 | H1 | **Home shows an "Apps are locked" banner** (purple, with "Open") while a lock holds, including night lockdown. It is the way into the Locked screen from inside the app. | As built. |
 | B1 | **Does a phone-to-phone transfer leave the install mark behind?** The restore question (#319) relies on a file the system keeps out of backups. iCloud and computer backups leave it out. Whether Quick Start's direct transfer does too has not been tried; it needs two iPhones. | Treated like a backup. If the transfer copies the mark, KEPT carries on with the transferred data without asking, as it did before the question existed. |
 | B2 | **Do exceptions picked on the old iPhone still work after a restore to a different one?** The picks are Screen Time tokens, which may only mean something on the phone that made them. | "Restore what I had" keeps them as they are. If they turn out dead, they can be picked again on the Exceptions page. |
-| S1 | **The App Store ID is blank** until the App Store Connect record exists (#266). "Rate KEPT" needs it. | The row shows and does nothing. Set `APP_STORE_ID` in `ios/Config/Base.xcconfig` before the first App Store build. |

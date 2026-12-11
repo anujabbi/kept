@@ -13,9 +13,9 @@ GOOGLE_IOS_CLIENT_ID =
 GOOGLE_REVERSED_CLIENT_ID =
 DEVELOPMENT_TEAM =
 
-// The app's number on the App Store (the digits after "id" in its listing's address), which
-// Settings > Rate KEPT opens. Public, so it is committed here once the listing exists. Blank,
-// the row opens nothing.
-APP_STORE_ID =
+// The app's number on the App Store (the digits after "id" in its listing's address; "Apple ID"
+// under App Information in App Store Connect), which Settings > Rate KEPT opens. Public, so it is
+// committed here. Blank, the row opens nothing.
+APP_STORE_ID = 6838546576
 
 #include? "Secrets.xcconfig"
